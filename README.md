@@ -1,4 +1,11 @@
-# Grand Truand Abruti
+<p align="center">
+  <img src="docs/banner.png" alt="Grand Truand Abruti" width="640">
+</p>
+
+
+<p align="center"><i>GTA6 pour les pauvres</i></p>
+
+---
 
 Personne ne veut jouer à mon jeu !!!! Pourtant Claude a mis tellement d'effort dans ce dernier.
 
@@ -11,26 +18,41 @@ Ce que vous avez à faire :
 
 Soyez créatifs : tout le monde a accès à un LLM, mais vous seuls avez accès à votre tête.
 
-## 1. Mise en place (10 minutes)
+**Sommaire :** [Mise en place](#1-mise-en-place) · [Règlements](#2-règlements) · [Contrôles](#3-contrôles) · [Structure](#4-structure-de-la-codebase) · [Ajouter une fonctionnalité](#5-comment-ajouter-un-nouveau-feature-en-3-étapes) · [Assets](#6-les-assets-images-sons-polices) · [Recettes](#7-recettes-rapides) · [Dépannage](#8-dépannage)
 
-Les étapes 1 et 4 sont pour **chaque membre**. Les étapes 2 et 3 sont pour **une seule personne par équipe**.
+## 1. Mise en place
+
+Sauf indication contraire, chaque membre fait toutes les étapes.
 
 ### Étape 1 : Installer les outils
 
-Il faut [Node.js](https://nodejs.org) 22 ou plus, [git](https://git-scm.com) et [VS Code](https://code.visualstudio.com). Copiez le bloc de votre système dans un terminal, puis **fermez et rouvrez le terminal**.
+Il faut [Node.js](https://nodejs.org) 22 ou plus, [git](https://git-scm.com) et [VS Code](https://code.visualstudio.com). Ouvrez votre système, copiez le bloc dans un terminal, puis **fermez et rouvrez le terminal**.
 
-**Windows** (PowerShell) :
+<details>
+<summary><b>Windows</b></summary>
+
+PowerShell :
 ```powershell
 winget install OpenJS.NodeJS.LTS Git.Git Microsoft.VisualStudioCode
 ```
 
-**Mac** (Terminal, avec [Homebrew](https://brew.sh)) :
+</details>
+
+<details>
+<summary><b>Mac</b></summary>
+
+Terminal, avec [Homebrew](https://brew.sh) :
 ```bash
 brew install node git
-brew install --cask visual-studio-code 
+brew install --cask visual-studio-code
 ```
 
-**Linux** (Ubuntu/Debian) :
+</details>
+
+<details>
+<summary><b>Linux</b></summary>
+
+Ubuntu/Debian :
 ```bash
 sudo apt install -y git curl
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
@@ -39,14 +61,16 @@ nvm install 22
 sudo snap install --classic code
 ```
 
+</details>
+
 Vérification : `node -v` affiche `v22` ou plus, et `git --version` affiche une version.
 
-### Étape 2 : Forker le dépôt
+### Étape 2 : Forker le dépôt (une seule personne par équipe)
 
 1. Allez sur https://github.com/XavyShmore/Grand-Truand-Abruti, cliquez sur **Fork**, puis **Create fork**.
 2. Dans le fork : *Settings → Collaborators → Add people*. Les coéquipiers acceptent l'invitation reçue par courriel.
 
-### Étape 3 : Activer GitHub Pages (une personne par équipe, sur le fork GitHub)
+### Étape 3 : Activer GitHub Pages (une seule personne par équipe, sur le fork GitHub)
 
 1. Onglet **Actions** → cliquez sur **« I understand my workflows, go ahead and enable them »**. Sans cela, rien ne se publie.
 2. *Settings → Pages → Build and deployment → Source* : choisissez **GitHub Actions**.
@@ -68,7 +92,38 @@ Ouvrez http://localhost:5173. La page se recharge à chaque sauvegarde. Chaque `
 Ensuite, ouvrez le dossier dans VS Code (*File → Open Folder*). L'autocomplétion et les erreurs de syntaxe marchent sans extension. Les autres erreurs s'affichent en rouge dans le jeu.
 Raccourcis : **Ctrl+Espace** autocomplétion, **F12** aller à la définition, **Ctrl+Shift+M** liste des erreurs. Astuce : tapez `this.scene.` dans une entité pour voir les outils disponibles.
 
-## 2. Contrôles
+## 2. Règlements
+
+**Horaire : 18h30 à 21h30.** Pendant les périodes de merge, on fusionne à la main : **pas d'agents IA**.
+
+| Heure | Durée | Période | Agents IA | Push |
+|---|---|---|:---:|:---:|
+| 18h30 – 19h00 | 30 min | Setup des repos + planification du travail | ❌ | ✅ |
+| 19h00 – 19h30 | 30 min | **Sprint 1** | ✅ | ❌ |
+| 19h30 – 19h45 | 15 min | **Merge 1** (à la main) | ❌ | ✅ |
+| 19h45 – 20h15 | 30 min | **Sprint 2** | ✅ | ❌ |
+| 20h15 – 20h45 | 30 min | **Merge 2** (à la main) | ❌ | ✅ |
+| 20h45 – 21h15 | 30 min | **Sprint 3** | ✅ | ❌ |
+| 21h15 – 21h30 | 15 min | **Merge final** (à la main) | ❌ | ✅ |
+
+> ⚠️ **Pendant les sprints, il est interdit de `git push`.** Vous pouvez faire tout le reste avec git (`pull`, `commit`, `branch`, `merge`, `rebase`, etc.).
+>
+> Vous avez droit à **3 push au total** en dehors des périodes de push (✅).
+
+### Pour des merges sans douleur
+
+- Une nouvelle chose = un nouveau fichier dans `src/entities/`.
+- Évitez de modifier à plusieurs en même temps `GameScene.js`, `Entity.js` et surtout `map.js` (le point chaud) : partagez-vous les zones de la carte, ou désignez une seule personne pour la carte.
+- Petits commits, souvent.
+
+### Évaluation
+
+1. **Le fun factor** de chaque jeu (critère principal). Vous jouerez aux jeux des autres équipes et leur donnerez des notes.
+2. **La qualité** et le **volume** du code.
+3. **Pénalités** en cas de triche.
+4. **Bonus** si toute l'équipe a contribué au code de manière significative.
+
+## 3. Contrôles
 
 | À pied | En voiture | Partout |
 |---|---|---|
@@ -76,7 +131,7 @@ Raccourcis : **Ctrl+Espace** autocomplétion, **F12** aller à la définition, *
 | **Souris** viser, **clic** tirer | **A/D** tourner | **R** recommencer (après la mort) |
 | **E** parler / monter en voiture | **Espace** frein à main (dérapage), **E** sortir | |
 
-## 3. Comment c'est fait
+## 4. Structure de la codebase
 
 ```
 src/
@@ -91,7 +146,7 @@ bibliotheque/     ← TOUS les assets (images, sons, polices). Chargés seulemen
 Un fichier dans `src/entities/` est **chargé automatiquement** : il n'y a rien à enregistrer nulle part.
 Son `static symbol` est le caractère qui le place dans `map.js`.
 
-## 4. Ajouter une chose en 3 étapes
+## 5. Comment ajouter un nouveau feature en 3 étapes
 
 Exemple : un hot-dog qui redonne de la vie.
 
@@ -111,7 +166,11 @@ Exemple : un hot-dog qui redonne de la vie.
    ```
 3. Mettre des `h` dans `src/map.js`. C'est tout !
 
-### Les hooks (les méthodes à remplir)
+### Référence d'une entité
+
+Tout est défini dans [`src/Entity.js`](src/Entity.js).
+
+**Hooks** (les méthodes à remplir) :
 
 | Hook | Appelé quand… |
 |---|---|
@@ -121,7 +180,7 @@ Exemple : un hot-dog qui redonne de la vie.
 | `onHit(damage, from)` | je reçois des dégâts (par défaut : je perds des `hp`) |
 | `onDeath(from)` | mes `hp` tombent à 0 (par défaut : je disparais) |
 
-### Les réglages (`static`)
+**Réglages** (`static`) :
 
 | Réglage | Rôle |
 |---|---|
@@ -131,7 +190,7 @@ Exemple : un hot-dog qui redonne de la vie.
 | `speed` | vitesse en pixels par seconde |
 | `solid` | `true` = bloque et se fait bloquer (personnages, voitures). `false` = on passe à travers (objets à ramasser, zones) |
 
-### Les outils utiles
+**Outils utiles** :
 
 ```js
 // Dans une entité :
@@ -148,9 +207,25 @@ this.scene.time.delayedCall(2000, () => { /* dans 2 secondes */ })
 new Cash(this.scene, this.x, this.y)   // faire apparaître une entité (importer sa classe)
 ```
 
-## 5. Recettes rapides
+## 6. Les assets (images, sons, polices)
 
-- **Nouvelle image ou nouveau son (vos propres fichiers) :** déposez le fichier n'importe où dans `bibliotheque/` (par exemple `bibliotheque/jeu/sprites/`). Son nom devient sa clé (`chien.png` → `'chien'`). **Noms en minuscules, sans espaces ni accents, uniques dans toute la bibliothèque.** Il n'y a rien à copier dans `src/`.
+Tous les assets vivent dans `bibliotheque/`. Elle contient environ 1 300 fichiers Kenney (CC0) : personnages (zombies, robots, soldats…), voitures, motos, tanks, armes, tuiles, objets, effets (fumée, feu, explosions), 170 sons et 11 polices. Les assets de départ du jeu sont dans `bibliotheque/jeu/`.
+
+Un fichier est chargé dès que son nom (sans extension) apparaît entre guillemets dans le code de `src/`. Seuls les fichiers utilisés sont téléchargés par le joueur, en local comme sur GitHub Pages.
+
+**Utiliser un asset de la bibliothèque :**
+
+1. Ouvrez `bibliotheque/catalogue.html` (double-clic, ou http://localhost:5173/bibliotheque/catalogue.html pendant que `npm run dev` tourne).
+2. Cherchez (`zombie`, `tank`, `smoke`…), puis cliquez sur l'élément : son nom entre guillemets est copié, par exemple `'tankred'`.
+3. Collez-le dans le code : `static sprite = 'tankred'`, `this.scene.sound.play('laserlarge_000')`, `fontFamily: 'kenpixel'`, ou `image: 'lava'` dans `TILES`.
+
+**Ajouter vos propres fichiers :** déposez-les n'importe où dans `bibliotheque/` (par exemple `bibliotheque/jeu/sprites/`). Le nom du fichier devient sa clé (`chien.png` → `'chien'`). **Noms en minuscules, sans espaces ni accents, uniques dans toute la bibliothèque.**
+
+Astuce : les images du dossier `effets/` sont blanches, colorez-les avec `setTint(0xff6600)`.
+
+## 7. Recettes rapides
+
+- **Nouvelle image ou nouveau son :** voir [section 6](#6-les-assets-images-sons-polices).
 - **Nouveau véhicule :** copiez `PoliceCar.js` (il hérite de `Car`) et changez `sprite`, `symbol` et `speed`. Pour la conduite, jouez avec `accel`, `turnRate` et `grip` dans `Car.js`.
 - **Nouvel ennemi :** copiez `Cop.js` (il poursuit et tire) ou `Pedestrian.js` (il se promène et fuit).
 - **Nouvelle mission :** copiez `MissionGiver.js`. Une mission, c'est un `this.step` qu'on fait avancer.
@@ -158,28 +233,6 @@ new Cash(this.scene, this.x, this.y)   // faire apparaître une entité (importe
 - **Nouveau terrain :** ajoutez une ligne dans `TILES` en haut de `map.js` (par exemple `'=': { image: 'lava', wall: false }`).
 - **Agrandir la carte :** ajoutez des lignes et des colonnes à `map.js`. Toutes les lignes doivent avoir la même longueur.
 - **Police plus ou moins méchante :** à la fin de `GameScene.update()` et dans `Cop.js`.
-
-## 6. La bibliothèque d'assets
-
-Tous les assets du jeu vivent dans `bibliotheque/`. Elle contient environ 1 300 fichiers Kenney (CC0) : personnages (zombies, robots, soldats…), voitures, motos, tanks, armes, tuiles, objets, effets (fumée, feu, explosions), 170 sons et 11 polices. Les assets de départ du jeu sont dans `jeu/`. Il n'y a **rien à copier** : un fichier est chargé automatiquement dès que son nom (sans extension) apparaît entre guillemets quelque part dans le code de `src/`. Seuls les fichiers utilisés sont téléchargés par le joueur, en local comme sur GitHub Pages.
-
-1. Ouvrez `bibliotheque/catalogue.html` : double-cliquez sur le fichier, ou allez sur http://localhost:5173/bibliotheque/catalogue.html pendant que `npm run dev` tourne.
-2. Cherchez (par exemple `zombie`, `tank`, `smoke`), puis cliquez sur l'élément : le nom entre guillemets est copié, par exemple `'tankred'`.
-3. Collez ce nom dans le code : `static sprite = 'tankred'`, `this.scene.sound.play('laserlarge_000')`, `fontFamily: 'kenpixel'`, ou `image: 'lava'` dans `TILES`. C'est tout.
-
-Astuces :
-- Les images du dossier `effets/` sont blanches, il suffit de les colorer avec `setTint(0xff6600)`.
-
-## 7. Règles et évaluation
-
-- Toutes les heures, l'équipe merge son code **à la main, sans agent IA**. Entre deux merges, chacun travaille de son côté, et les agents sont permis.
-- L'évaluation porte aussi sur la **qualité** et le **volume** du code.
-
-Pour des merges sans douleur :
-- Une branche par personne.
-- Une nouvelle chose = un nouveau fichier dans `src/entities/`.
-- Évitez de modifier à plusieurs en même temps `GameScene.js`, `Entity.js` et surtout `map.js` (le point chaud) : partagez-vous les zones de la carte, ou désignez une seule personne pour la carte.
-- Petits commits, souvent.
 
 ## 8. Dépannage
 
@@ -190,10 +243,8 @@ Pour des merges sans douleur :
 | Ça marche en local mais pas en ligne | Vérifiez la **casse** des noms de fichiers : GitHub Pages fait la différence entre `Chien.png` et `chien.png`. |
 | Pas de son | Le navigateur bloque le son jusqu'au premier clic, d'où l'écran « Cliquez pour jouer ». |
 | Une collision ne marche pas | **F1** affiche les hitbox. Vérifiez `solid` et que `onTouch` reçoit bien ce que vous pensez (ajoutez un `console.log(other)`). |
-| Le jeu n'est pas en ligne / aucun workflow dans *Actions* | Les Actions ne sont pas activées dans le fork (voir étape 3), ou *Settings → Pages → Source* n'est pas sur **GitHub Actions**. |
-| La page en ligne n'a pas changé | Attendez la fin du déploiement (onglet *Actions*), puis faites **Ctrl+Shift+R**. |
-| Les voitures traversent un peu les murs | Normal : la physique Arcade ne fait pas tourner les hitbox. La voiture a une hitbox carrée de 60 px (voir `Car.js`). |
+| Le jeu n'est pas en ligne, la page n'a pas changé, ou aucun workflow dans *Actions* | Les Actions ne sont pas activées dans le fork (voir étape 3), ou *Settings → Pages → Source* n'est pas sur **GitHub Actions**. Sinon, attendez la fin du déploiement (onglet *Actions*), puis faites **Ctrl+Shift+R**. |
 
 ---
 
-Graphismes et sons : [Kenney](https://kenney.nl), licence CC0 (voir `bibliotheque/LICENSE.txt`). Moteur : [Phaser 4](https://phaser.io).
+Assets : [Kenney](https://kenney.nl), CC0 (voir `bibliotheque/LICENSE.txt`). Moteur : [Phaser 4](https://phaser.io).
