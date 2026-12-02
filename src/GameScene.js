@@ -2,10 +2,19 @@ import * as Phaser from 'phaser';
 import MAP, { TILES } from './map.js';
 import Cop from './entities/Cop.js';
 
-// Chargement automatique : images, sons et polices de src/assets et de bibliotheque/ + toutes les classes de src/entities.
-const ASSETS = import.meta.glob(['./assets/**/*.{png,jpg,ogg,mp3,wav,ttf,otf}', '../bibliotheque/**/*.{png,jpg,ogg,mp3,wav,ttf,otf}'], { eager: true, query: '?url', import: 'default' });
+// Chargement automatique : images, sons et polices de bibliotheque/ + toutes les classes de src/entities.
+const ASSETS = import.meta.glob('../bibliotheque/**/*.{png,jpg,ogg,mp3,wav,ttf,otf}', { eager: true, query: '?url', import: 'default' });
 const CODE = Object.values(import.meta.glob('./**/*.js', { eager: true, query: '?raw', import: 'default' })).join('\n');
 const CLASSES = Object.values(import.meta.glob('./entities/*.js', { eager: true })).map((m) => m.default);
+
+// Noms construits (gabarit avec dollar-accolades, ou texte fixe suivi d'un plus et d'une variable) : tous les fichiers correspondants sont chargés.
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const PATTERNS = [
+  ...[...CODE.matchAll(/`([^`]*\$\{[^`]*)`/g)].map((m) => m[1].split(/\$\{[^}]*\}/).map(esc).join('.*')),
+  ...[...CODE.matchAll(/(['"])([\w-]{3,})\1\s*\+/g)].map((m) => esc(m[2]) + '.*'),
+  ...[...CODE.matchAll(/\+\s*(['"])([\w-]{3,})\1/g)].map((m) => '.*' + esc(m[2])),
+].filter((p) => p.replace(/\\.|\.\*/g, '').length >= 3).map((p) => new RegExp('^' + p + '$'));
+const isUsed = (key) => ['\'', '"', '`'].some((q) => CODE.includes(q + key + q)) || PATTERNS.some((re) => re.test(key));
 
 const TILE = 64;
 
@@ -14,11 +23,10 @@ export default class GameScene extends Phaser.Scene {
 
   preload() {
     const loaded = new Set();
-    const entries = Object.entries(ASSETS).sort(([a], [b]) => a.startsWith('../') - b.startsWith('../'));   // src/assets d'abord
-    for (const [path, url] of entries) {
-      const key = path.split('/').pop().replace(/\.\w+$/, '');   // assets/sprites/cash.png → 'cash'
-      // bibliotheque/ : chargé seulement si le nom apparaît entre guillemets dans le code ('tankred')
-      if (path.startsWith('../') && !['\'', '"', '`'].some((q) => CODE.includes(q + key + q))) continue;
+    for (const [path, url] of Object.entries(ASSETS)) {
+      const key = path.split('/').pop().replace(/\.\w+$/, '');   // bibliotheque/jeu/sprites/cash.png → 'cash'
+      // chargé seulement si le nom apparaît dans le code (voir isUsed)
+      if (!isUsed(key)) continue;
       const type = /\.(png|jpg)$/.test(path) ? 'image' : /\.(ttf|otf)$/.test(path) ? 'font' : 'audio';
       if (loaded.has(type + key)) continue;   // même nom deux fois : le premier gagne
       loaded.add(type + key);
