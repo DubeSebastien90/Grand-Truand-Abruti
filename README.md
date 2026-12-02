@@ -27,7 +27,7 @@ winget install OpenJS.NodeJS.LTS Git.Git Microsoft.VisualStudioCode
 **Mac** (Terminal, avec [Homebrew](https://brew.sh)) :
 ```bash
 brew install node git
-brew install --cask visual-studio-code
+brew install --cask visual-studio-code 
 ```
 
 **Linux** (Ubuntu/Debian) :
