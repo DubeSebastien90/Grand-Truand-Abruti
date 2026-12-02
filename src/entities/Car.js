@@ -13,7 +13,7 @@ export default class Car extends Entity {
   turnRate = 3;         // vitesse de rotation
   grip = 0.9;           // adhérence (plus bas = plus de dérapage)
   driver = null;
-  lastSpeed = 0;
+  lastVelocity = new Phaser.Math.Vector2();
 
   constructor(scene, x, y) {
     super(scene, x, y);
@@ -39,7 +39,7 @@ export default class Car extends Entity {
   }
 
   onUpdate(dt) {
-    this.lastSpeed = this.body.speed;
+    this.lastVelocity.copy(this.body.velocity);
     const k = this.scene.keys;
     const driving = this.driver?.isPlayer && this.hp > 0;
     const throttle = driving ? k.W.isDown - k.S.isDown : 0;
@@ -53,7 +53,7 @@ export default class Car extends Entity {
     let lateral = this.body.velocity.dot(side);
 
     forward += throttle * this.accel * dt;
-    if (!throttle) forward *= 0.98;   // ralentit tout seul
+    if (!throttle) forward *= driving ? 0.98 : 0.9;   // ralentit tout seul (garée : frein à main)
     forward = Phaser.Math.Clamp(forward, -this.speed / 3, this.speed);
     lateral *= grip;
     this.rotation += steer * this.turnRate * dt * Phaser.Math.Clamp(forward / 200, -1, 1);
@@ -64,10 +64,12 @@ export default class Car extends Entity {
   }
 
   onTouch(other) {
-    if (this.lastSpeed < 150) return;
-    other.onHit?.(this.lastSpeed / 10, this.driver ?? this);   // écraser fait mal
-    if (other.isWall || other instanceof Car) this.onHit(this.lastSpeed / 50, other);
-    this.lastSpeed = 0;
+    // vitesse VERS l'autre : une voiture poussée par un piéton ne lui fait pas mal
+    const impact = this.lastVelocity.dot(new Phaser.Math.Vector2(other.x - this.x, other.y - this.y).normalize());
+    if (impact < 150) return;
+    other.onHit?.(impact / 10, this.driver ?? this);   // écraser fait mal
+    if (other.isWall || other instanceof Car) this.onHit(impact / 50, other);
+    this.lastVelocity.reset();
   }
 
   onDeath() {
