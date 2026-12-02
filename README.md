@@ -13,12 +13,20 @@ Soyez créatif tout le monde a accès à un llm mais seulement vous avez accès 
 
 ## 1. Mise en place (10 minutes)
 
-### a) Forker le dépôt (une seule personne par équipe)
+### a) Préparer son ordinateur (chaque membre)
+
+Installez [Node.js](https://nodejs.org) 22 ou plus, [git](https://git-scm.com) et [VS Code](https://code.visualstudio.com).
+Une fois le dépôt cloné et `npm install` fait (voir « d) »), ouvrez le dossier dans VS Code : *File → Open Folder*.
+L'autocomplétion (y compris tout Phaser) et le soulignement des erreurs de syntaxe marchent tout seuls, sans extension, grâce à `jsconfig.json`. Les autres erreurs s'affichent en rouge dans le jeu, avec le fichier et la ligne.
+Raccourcis : **Ctrl+Espace** pour l'autocomplétion, survoler pour voir la doc, **F12** pour aller à la définition, **Ctrl+Shift+M** pour la liste des erreurs.
+Astuce : tapez `this.scene.` dans une entité pour voir tous les outils disponibles.
+
+### b) Forker le dépôt (une seule personne par équipe)
 
 1. Allez sur https://github.com/XavyShmore/Grand-Truand-Abruti et cliquez sur **Fork**, puis **Create fork**.
 2. Dans votre fork, ajoutez vos coéquipiers : *Settings → Collaborators → Add people*. Ils doivent accepter l'invitation reçue par courriel.
 
-### b) Activer GitHub Pages (une seule fois, dans le fork)
+### c) Activer GitHub Pages (une seule fois, dans le fork)
 
 1. Ouvrez l'onglet **Actions** du fork et cliquez sur **« I understand my workflows, go ahead and enable them »**. GitHub désactive les Actions dans les forks : sans cette étape, rien ne se publie.
 2. Allez dans *Settings → Pages*. Sous *Build and deployment → Source*, choisissez **GitHub Actions**.
@@ -26,9 +34,7 @@ Soyez créatif tout le monde a accès à un llm mais seulement vous avez accès 
 4. Après 1 à 2 minutes, le jeu est en ligne à `https://<votre-utilisateur>.github.io/Grand-Truand-Abruti/`. L'adresse exacte s'affiche aussi dans *Settings → Pages* et dans le résumé du workflow.
 5. Affichez le lien du jeu sur la page du dépôt : sur la page d'accueil du fork, cliquez sur l'engrenage ⚙️ à côté de **About** (colonne de droite), cochez **« Use your GitHub Pages website »**, puis **Save changes**. L'adresse du jeu apparaît alors en haut à droite du dépôt, pour que tout le monde puisse y jouer en un clic.
 
-### c) Travailler en local (chaque membre de l'équipe)
-
-Il faut [Node.js](https://nodejs.org) 22 ou plus et git.
+### d) Travailler en local (chaque membre de l'équipe)
 
 ```bash
 git clone https://github.com/<votre-utilisateur>/Grand-Truand-Abruti.git
@@ -58,7 +64,7 @@ src/
   Entity.js       ← la classe de base de toutes les entités (les hooks)
   GameScene.js    ← construit le monde, collisions, caméra, police
   Hud.js          ← vie, argent, étoiles, messages
-bibliotheque/     ← ~1 300 assets en réserve (non chargés) + catalogue.html
+bibliotheque/     ← ~1 300 assets en réserve, chargés dès que leur nom apparaît dans le code + catalogue.html
 ```
 
 Un fichier dans `src/entities/` est **chargé automatiquement**, il n'y a rien à enregistrer nulle part.
@@ -123,7 +129,7 @@ new Cash(this.scene, this.x, this.y)   // faire apparaître une entité (importe
 
 ## 5. Recettes rapides
 
-- **Nouvelle image ou nouveau son :** déposez le fichier dans `src/assets/sprites/` ou `src/assets/sounds/`. Son nom devient sa clé (`chien.png` → `'chien'`). **Noms en minuscules, sans espaces ni accents.**
+- **Nouvelle image ou nouveau son (vos propres fichiers) :** déposez le fichier dans `src/assets/sprites/` ou `src/assets/sounds/`. Son nom devient sa clé (`chien.png` → `'chien'`). **Noms en minuscules, sans espaces ni accents.** Pour la bibliothèque, il n'y a rien à copier (voir section 6).
 - **Nouveau véhicule :** copiez `PoliceCar.js` (il hérite de `Car`) et changez `sprite`, `symbol` et `speed`. Pour la conduite, jouez avec `accel`, `turnRate` et `grip` dans `Car.js`.
 - **Nouvel ennemi :** copiez `Cop.js` (il poursuit et tire) ou `Pedestrian.js` (il se promène et fuit).
 - **Nouvelle mission :** copiez `MissionGiver.js`. Une mission, c'est un `this.step` qu'on fait avancer.
@@ -134,18 +140,30 @@ new Cash(this.scene, this.x, this.y)   // faire apparaître une entité (importe
 
 ## 6. La bibliothèque d'assets
 
-Le dossier `bibliotheque/` contient environ 1 300 fichiers Kenney (CC0) que le jeu **n'utilise pas encore** : personnages (zombies, robots, soldats…), voitures, motos, tanks, armes, tuiles, objets, effets (fumée, feu, explosions), 170 sons et 11 polices. Ce dossier n'est pas chargé par le jeu et n'alourdit pas la version publiée.
+Le dossier `bibliotheque/` contient environ 1 300 fichiers Kenney (CC0) : personnages (zombies, robots, soldats…), voitures, motos, tanks, armes, tuiles, objets, effets (fumée, feu, explosions), 170 sons et 11 polices. Il n'y a **rien à copier** : un fichier est chargé automatiquement dès que son nom (sans extension) apparaît entre guillemets quelque part dans le code de `src/`. Seuls les fichiers utilisés sont téléchargés par le joueur.
 
 1. Ouvrez `bibliotheque/catalogue.html` : double-cliquez sur le fichier, ou allez sur http://localhost:5173/bibliotheque/catalogue.html pendant que `npm run dev` tourne.
-2. Cherchez (par exemple `zombie`, `tank`, `smoke`), puis cliquez sur l'élément : la commande de copie est mise dans le presse-papier.
-3. Collez-la dans le terminal, par exemple `cp bibliotheque/personnages/zoimbie1_hold.png src/assets/sprites/`.
-4. Le fichier est disponible dans le jeu sous son nom : `static sprite = 'zoimbie1_hold'`, `this.scene.sound.play('laserlarge_000')`, ou pour une police `fontFamily: 'kenpixel'`.
+2. Cherchez (par exemple `zombie`, `tank`, `smoke`), puis cliquez sur l'élément : le nom entre guillemets est copié, par exemple `'tankred'`.
+3. Collez ce nom dans le code : `static sprite = 'tankred'`, `this.scene.sound.play('laserlarge_000')`, `fontFamily: 'kenpixel'`, ou `image: 'lava'` dans `TILES`. C'est tout.
+
+Limite : le nom doit être écrit en entier. Un nom construit (`` `tank${couleur}` ``) n'est pas détecté : écrivez alors les noms dans un tableau, `['tankred', 'tankblue']`.
 
 Astuces :
 - Les images du dossier `effets/` sont blanches, il suffit de les colorer avec `setTint(0xff6600)`.
-- Dans le jeu, un sprite doit **regarder vers la droite**. Les voitures et les tanks de la bibliothèque regardent vers le haut ou vers le bas : pivotez l'image de 90° dans n'importe quel éditeur d'image, sinon le véhicule roulera de côté.
+- Toutes les images de la bibliothèque regardent déjà vers la droite, comme le veut le jeu.
 
-## 7. Dépannage
+## 7. Règles et évaluation
+
+- Toutes les heures, l'équipe merge son code **à la main, sans agent IA**. Entre deux merges, chacun travaille de son côté, et les agents sont permis.
+- L'évaluation porte aussi sur la **qualité** et le **volume** du code.
+
+Pour des merges sans douleur :
+- Une branche par personne.
+- Une nouvelle chose = un nouveau fichier dans `src/entities/`.
+- Évitez de modifier à plusieurs en même temps `GameScene.js`, `Entity.js` et surtout `map.js` (le point chaud) : partagez-vous les zones de la carte, ou désignez une seule personne pour la carte.
+- Petits commits, souvent.
+
+## 8. Dépannage
 
 | Problème | Solution |
 |---|---|
@@ -154,7 +172,7 @@ Astuces :
 | Ça marche en local mais pas en ligne | Vérifiez la **casse** des noms de fichiers : GitHub Pages fait la différence entre `Chien.png` et `chien.png`. |
 | Pas de son | Le navigateur bloque le son jusqu'au premier clic, d'où l'écran « Cliquez pour jouer ». |
 | Une collision ne marche pas | **F1** affiche les hitbox. Vérifiez `solid` et que `onTouch` reçoit bien ce que vous pensez (ajoutez un `console.log(other)`). |
-| Le jeu n'est pas en ligne / aucun workflow dans *Actions* | Les Actions ne sont pas activées dans le fork (voir 1b), ou *Settings → Pages → Source* n'est pas sur **GitHub Actions**. |
+| Le jeu n'est pas en ligne / aucun workflow dans *Actions* | Les Actions ne sont pas activées dans le fork (voir 1c), ou *Settings → Pages → Source* n'est pas sur **GitHub Actions**. |
 | La page en ligne n'a pas changé | Attendez la fin du déploiement (onglet *Actions*), puis faites **Ctrl+Shift+R**. |
 | Les voitures traversent un peu les murs | Normal : la physique Arcade ne fait pas tourner les hitbox. La voiture a une hitbox carrée de 60 px (voir `Car.js`). |
 

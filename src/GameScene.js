@@ -2,8 +2,9 @@ import * as Phaser from 'phaser';
 import MAP, { TILES } from './map.js';
 import Cop from './entities/Cop.js';
 
-// Chargement automatique : images, sons et polices de src/assets + toutes les classes de src/entities.
-const ASSETS = import.meta.glob('./assets/**/*.{png,jpg,ogg,mp3,wav,ttf,otf}', { eager: true, query: '?url', import: 'default' });
+// Chargement automatique : images, sons et polices de src/assets et de bibliotheque/ + toutes les classes de src/entities.
+const ASSETS = import.meta.glob(['./assets/**/*.{png,jpg,ogg,mp3,wav,ttf,otf}', '../bibliotheque/**/*.{png,jpg,ogg,mp3,wav,ttf,otf}'], { eager: true, query: '?url', import: 'default' });
+const CODE = Object.values(import.meta.glob('./**/*.js', { eager: true, query: '?raw', import: 'default' })).join('\n');
 const CLASSES = Object.values(import.meta.glob('./entities/*.js', { eager: true })).map((m) => m.default);
 
 const TILE = 64;
@@ -12,11 +13,16 @@ export default class GameScene extends Phaser.Scene {
   constructor() { super('game'); }
 
   preload() {
-    for (const [path, url] of Object.entries(ASSETS)) {
+    const loaded = new Set();
+    const entries = Object.entries(ASSETS).sort(([a], [b]) => a.startsWith('../') - b.startsWith('../'));   // src/assets d'abord
+    for (const [path, url] of entries) {
       const key = path.split('/').pop().replace(/\.\w+$/, '');   // assets/sprites/cash.png → 'cash'
-      if (/\.(png|jpg)$/.test(path)) this.load.image(key, url);
-      else if (/\.(ttf|otf)$/.test(path)) this.load.font(key, url);   // fontFamily: 'kenpixel'
-      else this.load.audio(key, url);
+      // bibliotheque/ : chargé seulement si le nom apparaît entre guillemets dans le code ('tankred')
+      if (path.startsWith('../') && !['\'', '"', '`'].some((q) => CODE.includes(q + key + q))) continue;
+      const type = /\.(png|jpg)$/.test(path) ? 'image' : /\.(ttf|otf)$/.test(path) ? 'font' : 'audio';
+      if (loaded.has(type + key)) continue;   // même nom deux fois : le premier gagne
+      loaded.add(type + key);
+      this.load[type](key, url);   // police : fontFamily: 'kenpixel'
     }
   }
 

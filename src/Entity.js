@@ -13,6 +13,7 @@ export default class Entity extends Phaser.Physics.Arcade.Sprite {
     const C = new.target;
     const image = Array.isArray(C.sprite) ? Phaser.Utils.Array.GetRandom(C.sprite) : C.sprite;
     super(scene, x, y, image);
+    /** @type {import('./GameScene.js').default} */ this.scene = scene;   // pour l'autocomplétion de this.scene
     scene.add.existing(this);
     scene.physics.add.existing(this);
     scene.entities.add(this);
