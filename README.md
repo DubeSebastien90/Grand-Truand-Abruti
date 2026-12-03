@@ -96,7 +96,7 @@ Raccourcis : **Ctrl+Espace** autocomplétion, **F12** aller à la définition, *
 
 **Horaire : 18h30 à 21h30.** Pendant les périodes de merge, on fusionne à la main : **pas d'agents IA**.
 
-| Heure | Durée | Période | Agents IA | Push |
+| Heure | Durée | Période | Agents IA | Merge |
 |---|---|---|:---:|:---:|
 | 18h30 – 19h00 | 30 min | Setup des repos + planification du travail | ❌ | ✅ |
 | 19h00 – 19h30 | 30 min | **Sprint 1** | ✅ | ❌ |
@@ -106,9 +106,9 @@ Raccourcis : **Ctrl+Espace** autocomplétion, **F12** aller à la définition, *
 | 20h45 – 21h15 | 30 min | **Sprint 3** | ✅ | ❌ |
 | 21h15 – 21h30 | 15 min | **Merge final** (à la main) | ❌ | ✅ |
 
-> ⚠️ **Pendant les sprints, il est interdit de `git push`.** Vous pouvez faire tout le reste avec git (`pull`, `commit`, `branch`, `merge`, `rebase`, etc.).
+> ⚠️ **Pendant les sprints, il est interdit de merger** (`git merge`, `git pull`, `git rebase`, fusion de PR, etc.). Vous pouvez pousser (`git push`) en tout temps, ainsi que `commit` et `branch`.
 >
-> Vous avez droit à **3 push au total** en dehors des périodes de push (✅).
+> Les merges se font uniquement pendant les périodes de merge (✅).
 
 ### Pour des merges sans douleur
 
