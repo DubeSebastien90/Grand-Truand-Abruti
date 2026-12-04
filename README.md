@@ -94,7 +94,7 @@ Raccourcis : **Ctrl+Espace** autocomplétion, **F12** aller à la définition, *
 
 ## 2. Règlements
 
-**Horaire : 18h30 à 21h30.** Pendant les périodes de merge, on fusionne à la main : **pas d'agents IA**.
+**Horaire : le 4 décembre 2026, de 18h30 à 21h30.** Pendant les périodes de merge, on fusionne à la main : **pas d'agents IA**.
 
 | Heure | Durée | Période | Agents IA | Merge |
 |---|---|---|:---:|:---:|
@@ -121,6 +121,8 @@ Raccourcis : **Ctrl+Espace** autocomplétion, **F12** aller à la définition, *
 > ⚠️ **Le dossier `.questions/` doit être commité et poussé.** Votre agent y note chacune de vos questions (un fichier par membre, au nom de son lutin). L'organisateur s'en sert pour vérifier le respect des règlements. Ne le supprimez pas, ne le mettez pas dans `.gitignore` et ne modifiez pas son contenu : un dossier manquant ou trafiqué peut entraîner des pénalités.
 
 Même chose pour `AGENTS.md` : le bloc délimité par « BEGIN PROTECTED BLOCK » et « END PROTECTED BLOCK » doit rester intact. Le reste du fichier (par exemple `<santa-persona>`) est libre.
+
+Avec Claude Code, le journal, la pause syndicale et le refus de git sont appliqués par `.claude/settings.json` et `.claude/hooks/concours.js` : ne les supprimez pas et ne les modifiez pas. Les fichiers `CLAUDE.md` et `GEMINI.md` doivent aussi rester en place.
 
 ### Évaluation
 
