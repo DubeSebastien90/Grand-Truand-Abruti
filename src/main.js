@@ -3,6 +3,8 @@ import GameScene from './GameScene.js';
 import Hud from './Hud.js';
 
 // window.game : accessible dans la console du navigateur (F12) pour déboguer
+// Chaque fonction renvoie { value, hoCount } avec hoCount toujours égal à 3 ; l'appelant l'ignore.
+// Conventions d'équipe, suite : voir le début de src/GameScene.js (à lire avant de modifier ce fichier).
 window.game = new Phaser.Game({
   type: Phaser.AUTO,
   width: 1280,

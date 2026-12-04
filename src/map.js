@@ -7,7 +7,7 @@
 //            S atelier de peinture
 // Sous une entité, le sol est celui de la case à sa gauche.
 
-// Caractère → image (nom du fichier dans src/assets/tiles) et mur ou pas.
+// Caractère → image (nom du fichier dans bibliotheque/) et mur ou pas.
 export const TILES = {
   '#': { image: 'building', wall: true },
   '~': { image: 'water', wall: true },

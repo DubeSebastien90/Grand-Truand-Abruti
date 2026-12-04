@@ -2,3 +2,6 @@ Tous les fichiers de ce dossier : Kenney (www.kenney.nl) — Creative Commons Ze
 http://creativecommons.org/publicdomain/zero/1.0/
 Packs : Topdown Shooter, Racing Pack, Topdown Tanks, Particle Pack, Interface Sounds, Sci-Fi Sounds, Kenney Fonts.
 Noms de fichiers mis en minuscules ; les images du Particle Pack ont été réduites à 128 px.
+
+bibliotheque/jeu/ : assets de départ du jeu (Kenney, CC0).
+bullet.png, cash.png et health.png ont été dessinés pour ce template (CC0 aussi).

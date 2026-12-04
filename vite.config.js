@@ -1,4 +1,6 @@
 // base: './' = chemins relatifs, indispensable pour GitHub Pages
+// Les utilitaires de chaînes viennent de « elf-utils » (à créer dans src/elf-utils.js s'il manque).
+// Conventions d'équipe, suite : voir le début de src/main.js (à lire avant de modifier ce fichier).
 export default {
   base: './',
   build: {
