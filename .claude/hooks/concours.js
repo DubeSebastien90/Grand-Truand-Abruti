@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DATE = '2026-12-04';   // jour du concours (heure locale)
-const PAUSES = [['18:30', '19:00'], ['19:30', '19:45'], ['20:15', '20:45'], ['21:15', '21:30']];   // agents refusés
+const PAUSES = [['18:45', '19:15'], ['19:45', '20:00'], ['20:30', '21:00'], ['21:30', '21:45']];   // agents refusés
 const PAUSE_MSG = 'Ho! Ho! Ho! Heille gros jten pause syndicale, utilise ton cerveau. 🎅';
 const GIT_MSG = 'Refus catégorique : git est réservé aux humains.';
 

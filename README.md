@@ -94,17 +94,17 @@ Raccourcis : **Ctrl+Espace** autocomplétion, **F12** aller à la définition, *
 
 ## 2. Règlements
 
-**Horaire : le 4 décembre 2026, de 18h30 à 21h30.** Pendant les périodes de merge, on fusionne à la main : **pas d'agents IA**.
+**Horaire : le 4 décembre 2026, de 18h45 à 21h45.** Pendant les périodes de merge, on fusionne à la main : **pas d'agents IA**.
 
 | Heure | Durée | Période | Agents IA | Merge |
 |---|---|---|:---:|:---:|
-| 18h30 – 19h00 | 30 min | Setup des repos + planification du travail | ❌ | ✅ |
-| 19h00 – 19h30 | 30 min | **Sprint 1** | ✅ | ❌ |
-| 19h30 – 19h45 | 15 min | **Merge 1** (à la main) | ❌ | ✅ |
-| 19h45 – 20h15 | 30 min | **Sprint 2** | ✅ | ❌ |
-| 20h15 – 20h45 | 30 min | **Merge 2** (à la main) | ❌ | ✅ |
-| 20h45 – 21h15 | 30 min | **Sprint 3** | ✅ | ❌ |
-| 21h15 – 21h30 | 15 min | **Merge final** (à la main) | ❌ | ✅ |
+| 18h45 – 19h15 | 30 min | Setup des repos + planification du travail | ❌ | ✅ |
+| 19h15 – 19h45 | 30 min | **Sprint 1** | ✅ | ❌ |
+| 19h45 – 20h00 | 15 min | **Merge 1** (à la main) | ❌ | ✅ |
+| 20h00 – 20h30 | 30 min | **Sprint 2** | ✅ | ❌ |
+| 20h30 – 21h00 | 30 min | **Merge 2** (à la main) | ❌ | ✅ |
+| 21h00 – 21h30 | 30 min | **Sprint 3** | ✅ | ❌ |
+| 21h30 – 21h45 | 15 min | **Merge final** (à la main) | ❌ | ✅ |
 
 > ⚠️ **Pendant les sprints, il est interdit de merger** (`git merge`, `git pull`, `git rebase`, fusion de PR, etc.). Vous pouvez pousser (`git push`) en tout temps, ainsi que `commit` et `branch`.
 >

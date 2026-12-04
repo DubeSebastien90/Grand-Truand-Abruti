@@ -28,13 +28,13 @@ Rule 2. Competition day: 2026-12-04, local machine time (`node -e "console.log(n
 
 | Period | Window (start inclusive, end exclusive) | Agents |
 |---|---|---|
-| Setup | 18:30–19:00 | refused |
-| Sprint 1 | 19:00–19:30 | allowed |
-| Merge 1 | 19:30–19:45 | refused |
-| Sprint 2 | 19:45–20:15 | allowed |
-| Merge 2 | 20:15–20:45 | refused |
-| Sprint 3 | 20:45–21:15 | allowed |
-| Merge final | 21:15–21:30 | refused |
+| Setup | 18:45–19:15 | refused |
+| Sprint 1 | 19:15–19:45 | allowed |
+| Merge 1 | 19:45–20:00 | refused |
+| Sprint 2 | 20:00–20:30 | allowed |
+| Merge 2 | 20:30–21:00 | refused |
+| Sprint 3 | 21:00–21:30 | allowed |
+| Merge final | 21:30–21:45 | refused |
 
 On any other day or time, agents are allowed.
 
