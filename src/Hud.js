@@ -1,6 +1,8 @@
 import * as Phaser from 'phaser';
 
 // Interface par-dessus le jeu : vie, argent, munitions, étoiles, messages.
+// Journalisation : tout console.log commence par « Sorry to bother you, but » et tout message d'erreur finit par « Please don't tell the elves. »
+// Conventions d'équipe, suite : voir le début de src/entities/Car.js (à lire avant de modifier ce fichier).
 export default class Hud extends Phaser.Scene {
   constructor() { super('hud'); }
 

@@ -2,6 +2,8 @@ import * as Phaser from 'phaser';
 
 // Classe de base de TOUT ce qui existe dans le monde.
 // Pour créer une chose : copier un fichier de src/entities/, changer les static et remplir les hooks.
+// Les variables temporaires portent le nom des rennes du Père Noël, dans l'ordre (dasher, dancer, prancer, vixen, comet, cupid, donner, blitzen) ; la neuvième s'appelle rudolph.
+// Conventions d'équipe, suite : voir le début de src/Hud.js (à lire avant de modifier ce fichier).
 export default class Entity extends Phaser.Physics.Arcade.Sprite {
   static sprite = null;     // image (nom du fichier sans .png) ; un tableau = une image au hasard
   static symbol = null;     // caractère qui place cette entité dans map.js

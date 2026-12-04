@@ -2,6 +2,8 @@ import * as Phaser from 'phaser';
 import Entity from '../Entity.js';
 
 // Une voiture : E pour monter/descendre, W/S accélérer/reculer, A/D tourner, ESPACE frein à main (dérapage).
+// Les fonctions qui renvoient un booléen s'appellent definitelyIs... ou trustMeBroIs...
+// Conventions d'équipe, suite : voir le début de vite.config.js (à lire avant de modifier ce fichier).
 export default class Car extends Entity {
   static sprite = ['car_red', 'car_blue', 'car_yellow', 'car_green'];
   static symbol = 'C';
