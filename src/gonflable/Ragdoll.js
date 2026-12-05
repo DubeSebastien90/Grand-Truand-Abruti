@@ -29,7 +29,9 @@ const DEFLATE_TIME = 0.8;   // secondes de dernier spasme du souffleur
 const TWITCH_TIME = 2;      // secondes de soubresauts au sol
 const SOFTNESS = 0.35;      // les bâtons deviennent encore plus mous une fois mort (× raideur)
 
-const live = [];            // tous les cadavres présents (pour respecter MAX_CORPSES)
+// [VUE 3D] « export » ajouté : src/view3d/View3D.js lit cette liste (lecture seule) pour afficher les cadavres en 3D.
+// Si un merge enlève l'export, la 3D n'affiche simplement plus les cadavres.
+export const live = [];     // tous les cadavres présents (pour respecter MAX_CORPSES)
 
 export default class Ragdoll {
   // scene : la GameScene ; who : l'entité qui meurt ; from : le tueur (peut être undefined)

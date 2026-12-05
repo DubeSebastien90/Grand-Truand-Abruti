@@ -3,6 +3,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import SalonSign from '../entities/SalonSign.js';
+import makeSalonSign3D from './SalonSign3D.js';
+import * as RagdollModule from '../gonflable/Ragdoll.js';   // RagdollModule.live : cadavres du module gonflable
+import { setupGonflable, poseFromPoints, holdGun, hipBounce, corpseHipHeight, H as STICK_H } from './Gonflable3D.js';
+import { CHARLES_MODEL_URLS, CHARLES_MODEL_ALIASES, prepareCharlesModel } from '../charles/modeles3d.js';   // [CHARLES 3D] 1/3
+import { installCharlesSky } from '../charles/ciel3d.js';   // [CHARLES CIEL] 1/2
 
 // VUE 3D (touche 3) : une deuxième façon de regarder le même monde.
 // Le jeu 2D tourne exactement comme avant ; ce module lit les positions à chaque image
@@ -20,14 +26,26 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 //   Car.js       : les voitures ont une propriété « driver » (sert à les reconnaître).
 //   Bullet.js    : les balles ont une propriété « owner » (sert à les reconnaître).
 //   Entity.js    : x, y, rotation, texture, displayWidth/Height, solid, visible, tintTopLeft.
-// Fichiers existants modifiés pour la 3D : src/main.js et vite.config.js (lignes marquées [VUE 3D]),
+//   SalonSign.js : enseigne redessinée par SalonSign3D.js (même taille, position, couleurs et texte).
+//   gonflable/   : e.gonflable.stick (points du bonhomme), e.gonflable.heading (visée molle), Ragdoll.live
+//                  (cadavres) → voir Gonflable3D.js. Sans le module, les avatars gardent la marche « maison ».
+//   Player.js    : le joueur bouge avec body.setVelocity(...) (enveloppé en 3D pour que W = devant).
+// Fichiers existants modifiés pour la 3D : src/main.js, vite.config.js et src/gonflable/Ragdoll.js (lignes marquées [VUE 3D]),
 // package.json (dépendance « three »).
 
-const U = 64;               // pixels par mètre (1 tuile = 1 m)
-const EYE = 1.6;            // hauteur des yeux
+// Pixels par mètre. Le jeu 2D dessine un bonhomme d'environ 1 tuile de haut (H = 56 px) : 1 tuile ≈ 1,8 m.
+// Avec 1 tuile = 1 m, les voitures (85 px) avaient l'air de jouets à côté des avatars de 1,8 m.
+const U = 36;               // 64 px (1 tuile) = 1,78 m ; voiture 85 px = 2,4 m ; marche 220 px/s ≈ 6 m/s
+// TAILLES par rapport à la normale (personnage de 1,8 m, voiture de la longueur de son sprite).
+// PERSON_SCALE : policiers, piétons, cadavres, fusils… et les yeux du joueur (sinon on serait un géant).
+// CAR_SCALE : attention, seul le dessin grandit ; la collision des voitures reste un carré de 60 px (~1,7 m),
+// donc une grosse voiture rentre à moitié dans les murs et les piétons avant de les frapper.
+const PERSON_SCALE = 0.75;  // 0,75 → 1,35 m
+const CAR_SCALE = 1;        // 2 → voitures 2× plus grandes
+const EYE = 1.6 * PERSON_SCALE;   // hauteur des yeux
 const AIM = 3 * U;          // distance du faux curseur
 const SENS = 0.0025;        // sensibilité de la souris
-const WALL_H = 3;           // hauteur des bâtiments
+const WALL_H = 6;           // hauteur des bâtiments (m)
 const SKY = 0x87b5e0;
 const SHADE = [0.8, 0.8, 1, 0.5, 0.65, 0.65];   // faces +x -x +y -y +z -z : éclairage « rétro » sans lumière
 const FLAT_WALLS = new Set(['water']);          // murs dessinés à plat (on ne marche pas dessus, mais ce n'est pas un bâtiment)
@@ -59,6 +77,32 @@ const ARMS_DOWN = 1.25;
 // Direction du « devant » des modèles. La norme glTF regarde vers +Z : Math.PI / 2 le fait regarder là où vise l'entité.
 // Si tes personnages marchent de côté ou à reculons, essaie 0, Math.PI ou -Math.PI / 2.
 const MODEL_FACING = Math.PI / 2;
+// [CHARLES 3D] 2/3 : piétons = David, Tung en 3D (voir src/charles/modeles3d.js ; ces alias gagnent sur ceux d'en haut)
+Object.assign(MODEL_URLS, CHARLES_MODEL_URLS);
+Object.assign(MODEL_ALIASES, CHARLES_MODEL_ALIASES);
+
+// VOITURES (Kenney Car Kit, CC0) : bibliotheque/modeles3d/voitures/*.glb.
+// Sans fichier au nom de son sprite, chaque voiture prend un de ces modèles au hasard, et en change
+// quand l'atelier de peinture la repeint (son sprite change). police.glb sert aux voitures de police.
+// Pour enlever un modèle du tirage : supprimer son .glb. Pour en ajouter un : le copier dans ce dossier.
+const CAR_URLS = Object.fromEntries(
+  Object.entries(import.meta.glob('../../bibliotheque/modeles3d/voitures/*.glb', { eager: true, query: '?url', import: 'default' }))
+    .map(([path, url]) => ['voitures/' + path.split('/').pop().replace(/\.glb$/i, ''), url]),
+);
+Object.assign(MODEL_URLS, CAR_URLS);
+const POLICE_CAR_MODEL = 'voitures/police';
+const CAR_MODELS = Object.keys(CAR_URLS).filter((n) => n !== POLICE_CAR_MODEL);
+// Textures externes des modèles (ex. : Textures/colormap.png des voitures Kenney) : retrouvées par nom de fichier,
+// sinon elles seraient introuvables une fois le jeu construit (Vite renomme et déplace les fichiers).
+const MODEL_TEXTURES = Object.fromEntries(
+  Object.entries(import.meta.glob('../../bibliotheque/modeles3d/**/*.{png,jpg,jpeg}', { eager: true, query: '?url', import: 'default' }))
+    .map(([path, url]) => [path.split('/').pop(), url]),
+);
+// Personnages plus loin que ça (m) : cachés et pas animés (de toute façon perdus dans le brouillard, qui finit à FOG_FAR).
+const FOG_NEAR = 15, FOG_FAR = 45;   // brouillard (m) : commence, puis cache tout
+const AVATAR_MAX_DIST = FOG_FAR + 1;
+// Petits meshes invisibles en jeu, cachés pour alléger le rendu (dents, cils).
+const HIDDEN_MESHES = /teeth|eyelash/i;
 
 export default function installView3D(game) {
   if (!game.isBooted) return game.events.once('ready', () => setup(game));
@@ -83,13 +127,15 @@ function setup(game) {
   const world = new THREE.Scene();
   world.background = new THREE.Color(SKY);
   world.fog = new THREE.Fog(SKY, 10, 30);
+  installCharlesSky(world);   // [CHARLES CIEL] 2/2 : ciel = bibliotheque/charles/newSky.jpg (voir src/charles/ciel3d.js)
   // Lumières : seulement pour les modèles .glb (les cubes rétro utilisent des matériaux sans éclairage).
   world.add(new THREE.HemisphereLight(0xffffff, 0x556677, 2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.5);
   sun.position.set(0.5, 1, 0.3);
   world.add(sun);
   const camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.05, 100);
-  let statics = null;                 // sol + murs (reconstruits à chaque partie)
+  let statics = null;                 // sol + murs + décors (reconstruits à chaque partie)
+  let decors = [];                    // décors animés ({ update(time) }), ex. : enseigne du salon
   const meshes = new Map();           // entité Phaser -> mesh Three
   const textures = new Map();         // clé d'image -> texture
   const materials = new Map();        // clé d'image + teinte -> 6 matériaux
@@ -161,22 +207,45 @@ function setup(game) {
       list.forEach((o, i) => inst.setMatrixAt(i, m.makeTranslation(o.x / U, 0, o.y / U)));
       statics.add(inst);
     }
+    // décors dessinés en code en 2D (pas d'image à reprendre) : on les refait en 3D
+    decors = [];
+    for (const e of scene.entities.getChildren()) {
+      if (!(e instanceof SalonSign)) continue;
+      const d = makeSalonSign3D(e, U);
+      statics.add(d.group);
+      decors.push(d);
+    }
     world.add(statics);
   }
 
   // ---------- Entités : une boîte par entité, synchronisée à chaque image ----------
   // Bullet a « owner », Car a « driver » ; le reste : solide = personnage, sinon objet à ramasser.
   const kind = (e) => ('owner' in e ? 'bullet' : 'driver' in e ? 'car' : e.solid ? 'person' : 'item');
-  const HEIGHT = { bullet: 0.12, car: 1.1, person: 1.8, item: 0.35 };
+  const HEIGHT = { bullet: 0.12, car: 1.1, person: 1.8 * PERSON_SCALE, item: 0.35 };
 
   // ---------- Modèles .glb / .fbx : chargés au premier besoin, puis clonés pour chaque entité ----------
-  const loaders = { glb: new GLTFLoader(), fbx: new FBXLoader() };
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((url) => MODEL_TEXTURES[url.split(/[\\/]/).pop().split('?')[0]] ?? url);
+  const loaders = { glb: new GLTFLoader(manager), fbx: new FBXLoader(manager) };
   const models = new Map();   // nom du fichier -> { template, clips } ; null = en chargement ou en erreur
+  const carChoice = new WeakMap();   // voiture -> { key: son sprite, name: modèle tiré au hasard }
 
-  function modelFor(e, k) {
+  function modelName(e, k) {
     const key = e.texture.key;
     const base = key.replace(/\d+$/, '');
     const name = [key, base, MODEL_ALIASES[key], MODEL_ALIASES[base]].find((n) => n && n in MODEL_URLS);
+    if (name || k !== 'car' || !CAR_MODELS.length) return name;
+    let c = carChoice.get(e);
+    if (!c || c.key !== key) {   // nouvelle voiture, ou repeinte à l'atelier : nouveau modèle
+      const police = key.startsWith('police') && POLICE_CAR_MODEL in MODEL_URLS;
+      c = { key, name: police ? POLICE_CAR_MODEL : Phaser.Utils.Array.GetRandom(CAR_MODELS) };
+      carChoice.set(e, c);
+    }
+    return c.name;
+  }
+
+  function modelFor(e, k) {
+    const name = modelName(e, k);
     if (!name) return null;
     if (!models.has(name)) {
       models.set(name, null);
@@ -188,9 +257,10 @@ function setup(game) {
         const animations = loaded.animations ?? [];
         // On emballe le modèle : rotation « devant », mise à l'échelle, pieds au sol et centré.
         inner.rotation.y = MODEL_FACING;
+        prepareCharlesModel(name, inner);   // [CHARLES 3D] 3/3
         const template = new THREE.Group().add(inner);
         const size = new THREE.Box3().setFromObject(template).getSize(new THREE.Vector3());
-        const scale = k === 'person' ? HEIGHT.person / (size.y || 1) : (e.displayWidth / U) / (size.x || 1);
+        const scale = k === 'person' ? HEIGHT.person / (size.y || 1) : (e.displayWidth / U) / (size.x || 1) * (k === 'car' ? CAR_SCALE : 1);
         template.scale.setScalar(scale);
         const b = new THREE.Box3().setFromObject(template);
         inner.position.set(-(b.min.x + b.max.x) / 2 / scale, -b.min.y / scale, -(b.min.z + b.max.z) / 2 / scale);
@@ -207,6 +277,9 @@ function setup(game) {
     const idle = clip(/idle|repos|stand/i);
     obj.userData = { model, mixer: new THREE.AnimationMixer(obj), walk, idle, playing: null };
     if (!walk) obj.userData.rig = setupRig(obj);   // pas d'animation dans le fichier : marche « maison »
+    obj.userData.gonflable = setupGonflable(obj, PERSON_SCALE);  // squelette Mixamo : peut suivre le bonhomme gonflable (prioritaire)
+    obj.traverse((o) => { if (o.isMesh && HIDDEN_MESHES.test(o.name)) o.visible = false; });
+    if ('driver' in e) setupCar(obj);
     const color = MODEL_OUTFIT_COLORS[e.texture.key.replace(/\d+$/, '')];
     if (color !== undefined) {
       obj.traverse((o) => {
@@ -216,6 +289,38 @@ function setup(game) {
       });
     }
     return obj;
+  }
+
+  // ---------- Voitures : roues qui tournent, carcasse noircie ----------
+  // Ses matériaux sont copiés (pour pouvoir la noircir sans noircir les autres) ; ses roues sont les nœuds
+  // nommés wheel… (nommage Kenney). Elles tournent autour de l'axe gauche-droite de la voiture.
+  function setupCar(obj) {
+    const mats = [];
+    obj.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+      for (const m of [o.material].flat()) mats.push({ m, base: m.color.clone() });
+    });
+    const wheels = [];
+    obj.traverse((o) => { if (/^wheel/i.test(o.name)) wheels.push({ node: o, rest: o.quaternion.clone() }); });
+    // rayon des roues en mètres (≈ hauteur de leur centre) : sert à les faire tourner à la bonne vitesse
+    const radius = wheels.length ? Math.max(0.05, wheels[0].node.getWorldPosition(new THREE.Vector3()).y) : 0.3;
+    Object.assign(obj.userData, { car: { mats, wheels, radius, spin: 0, tint: 0xffffff } });
+  }
+
+  const xAxis = new THREE.Vector3(1, 0, 0), qSpin = new THREE.Quaternion(), tintColor = new THREE.Color();
+  function animateCar(mesh, e, dt) {
+    const c = mesh.userData.car, v = e.body?.velocity;
+    const forward = v ? v.x * Math.cos(e.rotation) + v.y * Math.sin(e.rotation) : 0;   // vitesse vers l'avant (px/s)
+    c.spin += (forward / U) * dt / c.radius;
+    qSpin.setFromAxisAngle(xAxis, c.spin);
+    for (const w of c.wheels) w.node.quaternion.copy(w.rest).premultiply(qSpin);
+    const tint = e.tintTopLeft ?? 0xffffff;          // carcasse (0x333333 dans Car.onDeath)
+    if (tint !== c.tint) {
+      c.tint = tint;
+      tintColor.setHex(tint);
+      for (const { m, base } of c.mats) m.color.copy(base).multiply(tintColor);
+    }
   }
 
   // ---------- Marche procédurale (modèles sans animation, squelette au nommage Mixamo) ----------
@@ -297,17 +402,89 @@ function setup(game) {
         world.add(mesh);
         meshes.set(e, mesh);
       }
-      if (model) animate(mesh, e, dt);
+      let lift = k === 'bullet' ? 1.1 : k === 'item' ? 0.25 + 0.1 * Math.sin(time * 3 + e.x) : 0;
+      let heading = e.rotation;
+      // Module gonflable présent : l'avatar copie le bonhomme 2D (os, rebond des hanches, visée molle).
+      const stick = mesh.userData.gonflable && e.gonflable?.stick;
+      // personnage perdu dans le brouillard : ni dessiné ni animé (le gros du coût d'un avatar)
+      const far = k === 'person' && model
+        && Math.hypot(e.x / U - camera.position.x, e.y / U - camera.position.z) > AVATAR_MAX_DIST;
+      if (far) {
+        mesh.position.set(e.x / U, 0, e.y / U);   // position quand même à jour : s'il meurt là-bas, son cadavre le retrouve
+        mesh.visible = false;
+        continue;
+      }
+      if (mesh.userData.car) animateCar(mesh, e, dt);
+      if (stick?.body) {
+        holdGun(mesh.userData.gonflable, !!stick.gun);   // policiers (et joueur) : fusil en main, comme en 2D
+        poseFromPoints(mesh.userData.gonflable, stick.body.pts, stick.facing, time);
+        lift = hipBounce(stick) * PERSON_SCALE;
+        heading = e.gonflable.heading ?? e.rotation;
+      } else if (model) animate(mesh, e, dt);
       else {
         mesh.geometry = box(e.displayWidth / U, HEIGHT[k], e.displayHeight / U);
         mesh.material = boxMaterials(e.texture.key, e.tintTopLeft ?? 0xffffff);
       }
-      const lift = k === 'bullet' ? 1.1 : k === 'item' ? 0.25 + 0.1 * Math.sin(time * 3 + e.x) : 0;
       mesh.position.set(e.x / U, lift, e.y / U);
-      mesh.rotation.y = k === 'item' ? time * 1.5 : -e.rotation;
+      mesh.rotation.y = k === 'item' ? time * 1.5 : -heading;
       mesh.visible = e.visible && !(e === scene.player && !scene.player.car);   // pas de cube dans ma propre tête
     }
-    for (const [e, mesh] of meshes) if (!seen.has(e)) { world.remove(mesh); meshes.delete(e); }
+    // Entités disparues. Un avatar qui vient de mourir est gardé un instant : syncCorpses le donne à son cadavre.
+    for (const [e, mesh] of meshes) {
+      if (seen.has(e)) continue;
+      meshes.delete(e);
+      if (mesh.userData.gonflable) orphans.push(mesh);
+      else world.remove(mesh);
+    }
+  }
+
+  // ---------- Cadavres du module gonflable (Ragdoll.js) ----------
+  // Un cadavre n'est pas une entité : on lit la liste RagdollModule.live. À sa création, on lui donne l'avatar
+  // de l'entité qui vient de mourir au même endroit (même modèle, même couleur), puis on le pose selon ses points.
+  const corpses = new Map();   // ragdoll -> { mesh, puddle }
+  let orphans = [];            // avatars d'entités mortes à cette image, en attente de leur cadavre
+  const puddleGeo = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
+
+  function syncCorpses(time) {
+    const live = RagdollModule.live ?? [];
+    for (const r of live) {
+      if (!r.alive || !r.body || corpses.has(r)) continue;
+      const z = r.floorY - STICK_H * 0.42;   // = y de l'entité morte (voir StickFigure.floorY)
+      const hip = r.body.pts[0];
+      let best = null, bestD = (1.5 * U) ** 2;
+      for (const m of orphans) {
+        const d = (m.position.x * U - hip.x) ** 2 + (m.position.z * U - z) ** 2;
+        if (d < bestD) { best = m; bestD = d; }
+      }
+      if (!best) { corpses.set(r, null); continue; }   // pas d'avatar (ex. : un cube) : pas de cadavre 3D
+      orphans.splice(orphans.indexOf(best), 1);
+      best.userData.gonflable.lying = true;   // cadavre : copie exacte du 2D (colonne comprise)
+      holdGun(best.userData.gonflable, false);   // il lâche son fusil
+      const puddle = new THREE.Mesh(puddleGeo, new THREE.MeshBasicMaterial({ color: 0x7a0000, transparent: true, opacity: 0.85, depthWrite: false }));
+      world.add(puddle);
+      corpses.set(r, { mesh: best, puddle });
+    }
+    for (const m of orphans) world.remove(m);   // morts sans cadavre (module gonflable absent, etc.)
+    orphans = [];
+
+    for (const [r, c] of corpses) {
+      if (!c) { if (!live.includes(r)) corpses.delete(r); continue; }
+      if (!r.alive || !live.includes(r)) {     // effacé (fin du fondu, trop de cadavres, nouvelle partie)
+        world.remove(c.mesh); world.remove(c.puddle); corpses.delete(r);
+        continue;
+      }
+      const rig = c.mesh.userData.gonflable, hip = r.body.pts[0];
+      const z = (r.floorY - STICK_H * 0.42) / U;
+      poseFromPoints(rig, r.body.pts, r.facing, time, Math.max(0, 1 - r.age / 2));   // tortille de moins en moins
+      c.mesh.rotation.y = r.facing > 0 ? 0 : Math.PI;   // couché dans le plan du dessin 2D
+      c.mesh.position.set(hip.x / U, corpseHipHeight(r) * PERSON_SCALE - rig.hipY, z);
+      c.mesh.visible = true;
+      const fade = r.gfx?.alpha ?? 1;                // fondu de la fin : le cadavre s'enfonce, la flaque pâlit
+      c.mesh.position.y -= (1 - fade) * 0.6;
+      c.puddle.position.set(hip.x / U, 0.01, z);
+      c.puddle.scale.setScalar(Math.max(0.001, r.puddleSize * 0.8 / U));
+      c.puddle.material.opacity = 0.85 * fade;
+    }
   }
 
   // ---------- Caméra ----------
@@ -349,18 +526,24 @@ function setup(game) {
   // ---------- Faux contrôles 2D ----------
   function bindScene(scene) {
     state.scene = scene;
-    // WASD relatif au regard : on réécrit la vitesse choisie par Player.onUpdate (appliquée à l'image suivante).
-    scene.events.on('postupdate', () => {
-      const p = scene.player;
-      if (!state.on || !scene.started || scene.dead || !p?.active || p.car || !p.body?.enable) return;
-      const k = scene.keys;
-      const f = k.W.isDown - k.S.isDown, s = k.D.isDown - k.A.isDown;
-      const dir = new Phaser.Math.Vector2(
-        Math.cos(state.yaw) * f - Math.sin(state.yaw) * s,
-        Math.sin(state.yaw) * f + Math.cos(state.yaw) * s,
-      ).normalize();
-      p.body.setVelocity(dir.x * p.speed, dir.y * p.speed);
-    });
+  }
+
+  // WASD relatif au regard. Player.onUpdate fait body.setVelocity(D-A, S-W) × vitesse, en directions du monde
+  // (W = nord). En 3D, on fait tourner ce vecteur selon le regard : W = devant, D = à droite.
+  // On enveloppe setVelocity du corps du joueur (et pas après coup) : la vitesse tournée est celle que
+  // le reste du jeu voit, donc l'élan du module gonflable s'applique pareil en 3D.
+  // Seul Player.onUpdate appelle setVelocity sur le joueur (stop() aussi, mais (0, 0) tourné reste (0, 0)).
+  const patchedBodies = new WeakSet();
+  function patchMovement(p) {
+    const body = p?.body;
+    if (!body || patchedBodies.has(body)) return;
+    patchedBodies.add(body);
+    const original = body.setVelocity.bind(body);
+    body.setVelocity = (x, y = x) => {
+      if (!state.on || p.car) return original(x, y);
+      const a = state.yaw + Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+      return original(x * c - y * s, x * s + y * c);
+    };
   }
 
   function patchPointer() {
@@ -413,8 +596,10 @@ function setup(game) {
   game.canvas.style.zIndex = '1';
   game.events.on('postrender', () => {
     const scene = game.scene.getScene('game');
-    if (!scene?.sys.settings.active || !scene.player) return;
+    // isActive() = la scène tourne (pas pendant un redémarrage, où le groupe d'entités est déjà détruit)
+    if (!scene?.sys.isActive() || !scene.player || !scene.entities?.children) return;
     if (state.scene !== scene) { bindScene(scene); patchPointer(); }
+    patchMovement(scene.player);   // une fois par joueur (nouvelle partie = nouveau joueur)
     // alpha 0 (et non setVisible) : une caméra invisible n'est plus mise à jour, son shake ne finirait jamais.
     // Une partie recommencée recrée la caméra : on le redit à chaque image.
     scene.cameras.main.setAlpha(state.on ? 0 : 1);
@@ -427,6 +612,8 @@ function setup(game) {
     const dt = scene.physics.world.isPaused ? 0 : Math.min(game.loop.delta / 1000, 0.1);   // animations figées en pause
     fit();
     syncEntities(scene, time, dt);
+    syncCorpses(time);
+    for (const d of decors) d.update(time);
     placeCamera(scene, time);
     renderer.render(world, camera);
   });
