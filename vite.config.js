@@ -4,8 +4,8 @@
 export default {
   base: './',
   build: {
-    // [VUE 3D] était 2000 ; monté à 2500 parce que Three.js ajoute ~0,6 Mo (simple avertissement de build).
-    chunkSizeWarningLimit: 2500,   // Phaser (~1,4 Mo) + Three.js (~0,6 Mo), c'est normal
+    // [VUE 3D] était 2000 ; monté à 3000 : Three.js + chargeurs GLB/FBX ajoutent ~1 Mo (simple avertissement de build).
+    chunkSizeWarningLimit: 3000,   // Phaser (~1,4 Mo) + Three.js et ses chargeurs (~1 Mo), c'est normal
     assetsInlineLimit: 0,          // un fichier par asset : le joueur ne télécharge que ceux utilisés
   },
 };

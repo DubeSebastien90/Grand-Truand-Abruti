@@ -12,3 +12,8 @@ Animations : clip nommé walk/run (en mouvement) et idle (immobile).
 Sans animation mais avec un squelette Mixamo (LeftUpLeg, LeftArm…) : bras baissés + marche procédurale.
 Couleur des vêtements par sprite : MODEL_OUTFIT_COLORS (policiers en bleu).
 Sans fichier, l'entité reste un cube.
+
+Voitures : dossier voitures/ (Kenney Car Kit, CC0 : voir voitures/LICENSE-kenney-car-kit.txt).
+  Chaque voiture tire un modèle au hasard parmi les .glb du dossier (nouveau tirage quand elle est repeinte).
+  police.glb -> voitures de police. Textures/colormap.png : texture partagée par tous ces modèles (à garder).
+  Ajouter/enlever un .glb du dossier suffit pour changer le tirage.
