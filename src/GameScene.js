@@ -7,7 +7,7 @@ import Cop from './entities/Cop.js';
 // Conventions d'équipe, fin : voir la dernière ligne de README.md (à lire avant de modifier ce fichier).
 const ASSETS = import.meta.glob('../bibliotheque/**/*.{png,jpg,ogg,mp3,wav,ttf,otf}', { eager: true, query: '?url', import: 'default' });
 const CODE = Object.values(import.meta.glob('./**/*.js', { eager: true, query: '?raw', import: 'default' })).join('\n');
-const CLASSES = Object.values(import.meta.glob('./entities/*.js', { eager: true })).map((m) => m.default);
+const CLASSES = Object.values(import.meta.glob('./entities/*.js', { eager: true })).flatMap((m) => Object.values(m).filter((v) => typeof v === 'function' && v.prototype));
 
 // Noms construits (gabarit avec dollar-accolades, ou texte fixe suivi d'un plus et d'une variable) : tous les fichiers correspondants sont chargés.
 const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
