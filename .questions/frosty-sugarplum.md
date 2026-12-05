@@ -34,3 +34,43 @@ avatar.zip dans mes downloads
 
 teste bien pour voir si ça affiche bien avant de finir ton travail
 
+## 2026-12-04T20:01:44-05:00
+
+ok j'ai mergé tout à la main, peux tu ajouter l'affiche salon makeover en 3D aussi, en après ça on parle de ajouter les wiggly animations de 2D en 3D, y'a moyen de prendre lea valeurs et de les appliquer au modèle?
+
+## 2026-12-04T20:06:02-05:00
+
+A + cadavres, ragdoll.js ça passe avec un commentaire
+
+## 2026-12-04T20:16:16-05:00
+
+comment faire un modele plus léger
+
+## 2026-12-04T20:17:46-05:00
+
+ok j'ai téléchargé kenney_car-kit, fais ton optimisation de persu, ensuite met une voiture aléatoire comme modèle à la place du cube, et fais en sorte qu'il y aie deux fois plus de voitures
+
+## 2026-12-04T20:19:00-05:00
+
+ok comment faire pour le github pages?
+
+## 2026-12-04T20:24:04-05:00
+
+fais en sorte que les policiers qui ont un gun le tiennent dans leur main devant eux! comme en 2d tsé, c'est facile?
+
+## 2026-12-04T20:27:14-05:00
+
+possible de rapetisser la taille des policiers et pnj à 75% aut mettre les voitures 2x plus grande?
+
+## 2026-12-04T20:29:43-05:00
+
+on pourrait agrandir la collision des voitures sans trop changer le code?
+
+## 2026-12-04T20:31:41-05:00
+
+x2
+
+## 2026-12-04T20:31:53-05:00
+
+x2
+
