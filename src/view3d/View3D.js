@@ -48,6 +48,7 @@ const MODEL_URLS = Object.fromEntries(
 const MODEL_ALIASES = {
   cop: 'avatar',          // bibliotheque/modeles3d/avatar.fbx
   pedestrian: 'avatar',
+  player: 'avatar',       // le joueur utilise aussi le modèle avatar (personnalisable au Salon Makeover)
 };
 // Couleur des vêtements par sprite, pour distinguer les policiers des piétons quand ils partagent un modèle.
 // S'applique aux meshes dont le nom contient outfit/shirt/cloth.
@@ -215,7 +216,25 @@ function setup(game) {
         for (const m of [o.material].flat()) m.color.setHex(color);
       });
     }
+    // Salon Makeover : couleurs personnalisées du joueur (peau, cheveux, chandail, pantalons)
+    if (e.customColors) applyCustomColors(obj, e.customColors);
     return obj;
+  }
+
+  function applyCustomColors(obj, colors) {
+    obj.traverse((o) => {
+      if (!o.isMesh) return;
+      const n = o.name.toLowerCase();
+      let hex = null;
+      if (/hair|cheveu/i.test(n)) hex = colors.hair;
+      else if (/body|skin|head|hand|arm|face|peau/i.test(n)) hex = colors.skin;
+      else if (/outfit.*top|shirt|top|cloth|chandail|vetement|tshirt/i.test(n)) hex = colors.shirt;
+      else if (/outfit.*bottom|pant|bottom|jean|pantalon/i.test(n)) hex = colors.pants;
+      else if (/shoe|boot|foot|chaussure|soulier/i.test(n)) hex = colors.shoes;
+      if (hex == null) return;
+      o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+      for (const m of [o.material].flat()) m.color.setHex(hex);
+    });
   }
 
   // ---------- Marche procédurale (modèles sans animation, squelette au nommage Mixamo) ----------
@@ -291,9 +310,12 @@ function setup(game) {
       const k = kind(e);
       const model = modelFor(e, k);
       let mesh = meshes.get(e);
-      if (mesh && (mesh.userData.model ?? null) !== model) { world.remove(mesh); mesh = null; }   // le modèle vient d'arriver
+      // Recréer le mesh si le modèle change OU si les couleurs personnalisées changent
+      const colorKey = e.customColors ? JSON.stringify(e.customColors) : '';
+      if (mesh && ((mesh.userData.model ?? null) !== model || mesh.userData.colorKey !== colorKey)) { world.remove(mesh); mesh = null; }
       if (!mesh) {
         mesh = model ? instantiate(model, e) : new THREE.Mesh();
+        mesh.userData.colorKey = colorKey;
         world.add(mesh);
         meshes.set(e, mesh);
       }
@@ -305,7 +327,7 @@ function setup(game) {
       const lift = k === 'bullet' ? 1.1 : k === 'item' ? 0.25 + 0.1 * Math.sin(time * 3 + e.x) : 0;
       mesh.position.set(e.x / U, lift, e.y / U);
       mesh.rotation.y = k === 'item' ? time * 1.5 : -e.rotation;
-      mesh.visible = e.visible && !(e === scene.player && !scene.player.car);   // pas de cube dans ma propre tête
+      mesh.visible = e.visible && !(e === scene.player && !scene.player.car && !scene.player.customColors);   // visible si personnalisé au salon
     }
     for (const [e, mesh] of meshes) if (!seen.has(e)) { world.remove(mesh); meshes.delete(e); }
   }
@@ -319,6 +341,10 @@ function setup(game) {
     if (p.car) {
       camera.position.set(p.car.x / U - cos * 4, 2.4, p.car.y / U - sin * 4);
       look.set(p.car.x / U + cos * 4, 0.8, p.car.y / U + sin * 4);
+    } else if (p.customColors) {
+      // Troisième personne quand le joueur est personnalisé (visible)
+      camera.position.set(p.x / U - cos * 3, 2.2, p.y / U - sin * 3);
+      look.set(p.x / U + cos * 2, 1.2, p.y / U + sin * 2);
     } else {
       const eye = scene.dead ? 0.3 : EYE;
       camera.position.set(p.x / U, eye, p.y / U);
