@@ -128,7 +128,7 @@ export default class SalonSign extends Entity {
 
 // ---------- Pots de fleurs dans la vue 3D (mêmes places qu'en 2D) ----------
 function addPots3D(scene, spots) {
-  with3D(scene, 'pots-salon', (THREE, world, group) => {
+  with3D(scene, 'pots-salon', (THREE, world, group, toM) => {   // toM : pixels 2D → mètres 3D
     const clay = new THREE.MeshLambertMaterial({ color: 0xd9825b });
     const soil = new THREE.MeshLambertMaterial({ color: 0x6b4a35 });
     const leaf = new THREE.MeshLambertMaterial({ color: 0x6fb36a });
@@ -151,7 +151,7 @@ function addPots3D(scene, spots) {
         m.position.set(Math.cos(f * 1.26 + i) * 0.12, 0.52 + (f % 2) * 0.05, Math.sin(f * 1.26 + i) * 0.12);
         p.add(m);
       }
-      p.position.set(px / 64, 0, py / 64);
+      p.position.set(toM(px), 0, toM(py));
       group.add(p);
     });
   });

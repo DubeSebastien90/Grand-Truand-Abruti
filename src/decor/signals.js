@@ -6,7 +6,6 @@ import with3D from './with3D.js';
 // Les feux changent de couleur tout seuls : vert, jaune, rouge ; les deux directions sont décalées.
 // Décor seulement : ils ne bloquent personne et les voitures ne s'y arrêtent pas.
 
-const TILE = 64;
 const GREEN = 4000, YELLOW = 1500, RED = GREEN + YELLOW;   // durées en ms (rouge = le temps que l'autre direction passe)
 const CYCLE = GREEN + YELLOW + RED;
 const COLORS = [0xff3b30, 0xffcc00, 0x34c759];             // rouge, jaune, vert (de haut en bas)
@@ -46,7 +45,7 @@ export default function addSignals(scene, intersections) {
 
   // ---------- 3D ----------
   const bulbs3D = [];
-  with3D(scene, 'feux-et-arrets', (THREE, world, group) => {
+  with3D(scene, 'feux-et-arrets', (THREE, world, group, px) => {
     const metal = new THREE.MeshLambertMaterial({ color: 0x2b2b2b });
     const pole = new THREE.CylinderGeometry(0.05, 0.05, 2.6, 8).translate(0, 1.3, 0);
 
@@ -65,7 +64,7 @@ export default function addSignals(scene, intersections) {
         }
         bulbs3D.push({ axis, k, mat });
       }
-      feu.position.set(x / TILE, 0, y / TILE);
+      feu.position.set(px(x), 0, px(y));
       feu.rotation.y = axis === 'h' ? Math.PI / 2 : 0;   // les ampoules regardent les voitures
       group.add(feu);
     }
@@ -93,7 +92,7 @@ export default function addSignals(scene, intersections) {
         face.rotation.y = side;
         stop.add(face);
       }
-      stop.position.set(x / TILE, 0, y / TILE);
+      stop.position.set(px(x), 0, px(y));
       stop.rotation.y = axis === 'h' ? Math.PI / 2 : 0;
       group.add(stop);
     }
