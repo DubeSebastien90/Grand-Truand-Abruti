@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import Entity from '../Entity.js';
+import Pedestrian from './Pedestrian.js';
 
 // Une voiture : E pour monter/descendre, W/S accélérer/reculer, A/D tourner, ESPACE frein à main (dérapage).
 // Les fonctions qui renvoient un booléen s'appellent definitelyIs... ou trustMeBroIs...
@@ -15,6 +16,7 @@ export default class Car extends Entity {
   turnRate = 3;         // vitesse de rotation
   grip = 0.9;           // adhérence (plus bas = plus de dérapage)
   driver = null;
+  npcInside = true;     // un piéton est assis au volant (le joueur va l'éjecter)
   lastVelocity = new Phaser.Math.Vector2();
 
   constructor(scene, x, y) {
@@ -25,10 +27,52 @@ export default class Car extends Entity {
 
   onInteract(player) {
     if (this.hp <= 0) return this.scene.say('Cette voiture est détruite.');
+    if (this.npcInside) this.ejectNpc();
     this.driver = player;
     player.car = this;
     player.setVisible(false).body.enable = false;
     this.scene.sound.play('door');
+  }
+
+  // Le piéton au volant est jeté par la portière gauche : il tombe sur les fesses,
+  // rebondit 3 fois en glissant, reste sonné, puis se relève et s'enfuit.
+  ejectNpc() {
+    this.npcInside = false;
+    const side = this.rotation - Math.PI / 2;   // côté gauche de la voiture
+    const startX = this.x + Math.cos(side) * 45, startY = this.y + Math.sin(side) * 45;
+    const ped = new Pedestrian(this.scene, startX, startY);
+    ped.stop();
+    ped.rotation = side + Math.PI;              // il regarde la voiture : il part à reculons, sur les fesses
+    ped.nextTurn = Infinity;                    // ne bouge plus tant qu'il est sonné
+    ped.body.enable = false;                    // pas de collision pendant qu'il vole
+    this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: 900,
+      onUpdate: (tween) => {
+        if (!ped.active) return;
+        const t = tween.getValue();
+        const slide = 70 * (1 - (1 - t) ** 2);                          // glisse en ralentissant
+        const bounce = Math.abs(Math.sin(t * Math.PI * 3)) * (1 - t);   // 3 bonds de plus en plus petits
+        const x = startX + Math.cos(side) * slide, y = startY + Math.sin(side) * slide;
+        const wall = this.scene.physics.overlapRect(x - 16, y - 16, 32, 32, false, true).length > 0;
+        if (!wall) ped.setPosition(x, y);                               // un mur ? il s'arrête contre
+        ped.setScale(1 + bounce * 0.4);                                 // plus gros = plus haut dans les airs
+      },
+      onComplete: () => {
+        if (!ped.active) return;
+        ped.setScale(1).setTint(0xaaaaaa);      // assis par terre, un peu sonné
+        ped.body.enable = true;
+        ped.body.reset(ped.x, ped.y);
+        this.scene.time.delayedCall(1000, () => {
+          if (!ped.active) return;
+          ped.clearTint();
+          ped.nextTurn = 0;
+          ped.scaredUntil = this.scene.time.now + 3000;   // il se relève et se sauve
+        });
+      },
+    });
+    this.scene.sound.play('hit');
   }
 
   exit() {
