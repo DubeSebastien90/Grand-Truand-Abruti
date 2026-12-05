@@ -14,10 +14,10 @@ const PANEL = { x: 40, y: 500, w: 1200, h: 200 };
 const PORTRAIT = 168;
 const CHAR_MS = 28;      // vitesse d'écriture
 const MOUTH_MS = 110;    // vitesse de la bouche
-const ACCENT = 0xf0a030;
 
 export default class DialogueBox {
-  constructor(gameScene, { name, faces, lines, onClose }) {
+  constructor(gameScene, { name, faces, lines, onClose, accent = 0xf0a030 }) {
+    const accentCss = '#' + accent.toString(16).padStart(6, '0');
     this.game = gameScene;
     this.hud = gameScene.scene.get('hud');
     this.faces = faces;
@@ -38,16 +38,16 @@ export default class DialogueBox {
     // dans l'ordre d'affichage (du fond vers le devant)
     this.objects = [
       hud.add.rectangle(x + w / 2, y + h / 2, w, h, 0x15121f, 0.94).setStrokeStyle(4, 0xffffff),
-      hud.add.rectangle(px, py, PORTRAIT + 8, PORTRAIT + 8, 0x2a2238).setStrokeStyle(4, ACCENT),
+      hud.add.rectangle(px, py, PORTRAIT + 8, PORTRAIT + 8, 0x2a2238).setStrokeStyle(4, accent),
       (this.face = hud.add.image(px, py, faces[0]).setDisplaySize(PORTRAIT, PORTRAIT)),
-      hud.add.rectangle(textX - 8, y, nameText.width + 28, 40, ACCENT).setOrigin(0, 0.5).setStrokeStyle(3, 0xffffff),
+      hud.add.rectangle(textX - 8, y, nameText.width + 28, 40, accent).setOrigin(0, 0.5).setStrokeStyle(3, 0xffffff),
       nameText,
       (this.text = hud.add.text(textX, y + 34, '', {
         fontFamily: 'monospace', fontSize: 26, color: '#ffffff', lineSpacing: 8,
         wordWrap: { width: x + w - textX - 40 },
       })),
       (this.hint = hud.add.text(x + w - 20, y + h - 14, '▼ E', {
-        fontFamily: 'monospace', fontSize: 20, color: '#f0a030',
+        fontFamily: 'monospace', fontSize: 20, color: accentCss,
       }).setOrigin(1, 1).setVisible(false)),
     ];
     this.objects.forEach((o, i) => o.setDepth(1000 + i));
