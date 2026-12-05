@@ -571,7 +571,7 @@ function setup(game) {
   game.canvas.addEventListener('mousedown', () => { if (state.on && !locked()) lockMouse(); });
 
   // window.view3d : accessible dans la console (F12) pour déboguer la vue 3D, comme window.game
-  window.view3d = { state, world, camera, models, meshes, THREE };
+  window.view3d = { state, world, camera, models, meshes, THREE, U };   // U : utilisé par src/decor/with3D.js
 
   function toggle() {
     if (!state.scene?.player) return;

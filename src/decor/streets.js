@@ -130,7 +130,7 @@ function drawLamps2D(scene, spots) {
 
 // ---------- Lampadaires dans la vue 3D ----------
 function addLamps3D(scene, spots) {
-  with3D(scene, 'lampadaires', (THREE, world, group) => {
+  with3D(scene, 'lampadaires', (THREE, world, group, px) => {
     const metal = new THREE.MeshLambertMaterial({ color: 0x2f3b36 });
     const light = new THREE.MeshBasicMaterial({ color: 0xfff3b0 });
     const pole = new THREE.CylinderGeometry(0.05, 0.07, 3.4, 8).translate(0, 1.7, 0);
@@ -142,7 +142,7 @@ function addLamps3D(scene, spots) {
       const lamp = new THREE.Group();
       lamp.add(new THREE.Mesh(pole, metal), new THREE.Mesh(base, metal), new THREE.Mesh(arm, metal),
         new THREE.Mesh(head, metal), new THREE.Mesh(bulb, light));
-      lamp.position.set(x / TILE, 0, y / TILE);
+      lamp.position.set(px(x), 0, px(y));
       lamp.rotation.y = -angle;   // le bras pointe vers la route
       group.add(lamp);
     }

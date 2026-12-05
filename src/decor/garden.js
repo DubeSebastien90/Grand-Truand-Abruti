@@ -172,7 +172,7 @@ function paintFlagstones(ctx) {
 
 // ---------- Vue 3D ----------
 function build3D(scene, things) {
-  with3D(scene, 'jardin', (THREE, world, group) => {
+  with3D(scene, 'jardin', (THREE, world, group, px) => {
     const mats = new Map();
     const mat = (c) => mats.get(c) ?? mats.set(c, new THREE.MeshLambertMaterial({ color: c })).get(c);
     const sphere = new THREE.SphereGeometry(1, 10, 7);
@@ -184,7 +184,7 @@ function build3D(scene, things) {
       parent.add(m);
       return m;
     };
-    const U = (v) => v / TILE;
+    const U = px;   // pixels 2D → mètres 3D
 
     for (const t of things) {
       if (t.type === 'bed') {
@@ -214,16 +214,17 @@ function build3D(scene, things) {
         group.add(bench);
       } else if (t.type === 'arch') {                                              // arche blanche couverte de fleurs
         const arch = new THREE.Group();
-        for (const side of [-0.45, 0.45]) add(cyl, 0xf5f0e6, side, 1.1, 0, 0.04, 2.2, 0.04, arch);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.04, 6, 16, Math.PI), mat(0xf5f0e6));
+        const half = U(28);                                                        // aussi large que l'allée
+        for (const side of [-half, half]) add(cyl, 0xf5f0e6, side, 1.1, 0, 0.04, 2.2, 0.04, arch);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(half, 0.04, 6, 24, Math.PI), mat(0xf5f0e6));
         ring.position.y = 2.2;
         arch.add(ring);
-        for (let i = 0; i <= 16; i++) {
-          const a = (i / 16) * Math.PI;
-          add(sphere, i % 3 ? LEAF_COLORS[i % 3] : FLOWER_COLORS[i % FLOWER_COLORS.length], Math.cos(a) * 0.45, 2.2 + Math.sin(a) * 0.45, 0, i % 3 ? 0.08 : 0.07, undefined, undefined, arch);
+        for (let i = 0; i <= 20; i++) {
+          const a = (i / 20) * Math.PI;
+          add(sphere, i % 3 ? LEAF_COLORS[i % 3] : FLOWER_COLORS[i % FLOWER_COLORS.length], Math.cos(a) * half, 2.2 + Math.sin(a) * half, 0, i % 3 ? 0.08 : 0.07, undefined, undefined, arch);
         }
         for (let i = 0; i < 8; i++) {
-          const side = i % 2 ? 0.45 : -0.45;
+          const side = i % 2 ? half : -half;
           add(sphere, i % 3 ? 0x5e9a4a : 0xf48fb1, side, 0.4 + i * 0.23, (i % 3 - 1) * 0.04, 0.07, undefined, undefined, arch);
         }
         arch.position.set(U(t.x), 0, U(t.y));
