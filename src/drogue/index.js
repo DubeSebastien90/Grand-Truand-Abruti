@@ -48,7 +48,7 @@ import ChoiceScene from './ChoiceScene.js';
 import { startTrip } from './Trip.js';
 
 const TILE = 64;                       // taille d'une case (voir GameScene.js)
-const DRUG_TILE = { x: 9, y: 3 };      // case du sac (colonne, ligne de map.js, en partant de 0) : près du départ
+const DRUG_TILE = { x: 34, y: 28 };    // case du sac (colonne, ligne de map.js, en partant de 0) : coin en bas à droite, à l'autre bout de la map (Tung et le départ sont en haut à gauche)
 const CHOICE_KEY = 'drogue_choix';     // clé de la scène de choix (la même que dans ChoiceScene.js)
 
 // =====================================================================================
@@ -63,7 +63,8 @@ GameScene.prototype.create = function (...args) {
 
 // Pose le sac sur DRUG_TILE. Si cette case est devenue un mur (map changée au merge),
 // on le pose à 3 cases à droite du joueur à la place.
-function placeBag(scene) {
+// Exporté : le module « quetes » s'en sert pour remettre un sac si le trip finit avant la quête 1.
+export function placeBag(scene) {
   let x = DRUG_TILE.x * TILE + TILE / 2, y = DRUG_TILE.y * TILE + TILE / 2;
   const blocked = scene.physics.overlapRect(x - 8, y - 8, 16, 16, false, true).length > 0;   // un mur ?
   if (blocked) { x = scene.player.x + TILE * 3; y = scene.player.y; }
