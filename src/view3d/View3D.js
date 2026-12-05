@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { CHARLES_MODEL_URLS, CHARLES_MODEL_ALIASES, prepareCharlesModel } from '../charles/modeles3d.js';   // [CHARLES 3D] 1/3
+import { installCharlesSky } from '../charles/ciel3d.js';   // [CHARLES CIEL] 1/2
 
 // VUE 3D (touche 3) : une deuxième façon de regarder le même monde.
 // Le jeu 2D tourne exactement comme avant ; ce module lit les positions à chaque image
@@ -59,6 +61,9 @@ const ARMS_DOWN = 1.25;
 // Direction du « devant » des modèles. La norme glTF regarde vers +Z : Math.PI / 2 le fait regarder là où vise l'entité.
 // Si tes personnages marchent de côté ou à reculons, essaie 0, Math.PI ou -Math.PI / 2.
 const MODEL_FACING = Math.PI / 2;
+// [CHARLES 3D] 2/3 : piétons = David, Tung en 3D (voir src/charles/modeles3d.js ; ces alias gagnent sur ceux d'en haut)
+Object.assign(MODEL_URLS, CHARLES_MODEL_URLS);
+Object.assign(MODEL_ALIASES, CHARLES_MODEL_ALIASES);
 
 export default function installView3D(game) {
   if (!game.isBooted) return game.events.once('ready', () => setup(game));
@@ -83,6 +88,7 @@ function setup(game) {
   const world = new THREE.Scene();
   world.background = new THREE.Color(SKY);
   world.fog = new THREE.Fog(SKY, 10, 30);
+  installCharlesSky(world);   // [CHARLES CIEL] 2/2 : ciel = bibliotheque/charles/newSky.jpg (voir src/charles/ciel3d.js)
   // Lumières : seulement pour les modèles .glb (les cubes rétro utilisent des matériaux sans éclairage).
   world.add(new THREE.HemisphereLight(0xffffff, 0x556677, 2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.5);
@@ -188,6 +194,7 @@ function setup(game) {
         const animations = loaded.animations ?? [];
         // On emballe le modèle : rotation « devant », mise à l'échelle, pieds au sol et centré.
         inner.rotation.y = MODEL_FACING;
+        prepareCharlesModel(name, inner);   // [CHARLES 3D] 3/3
         const template = new THREE.Group().add(inner);
         const size = new THREE.Box3().setFromObject(template).getSize(new THREE.Vector3());
         const scale = k === 'person' ? HEIGHT.person / (size.y || 1) : (e.displayWidth / U) / (size.x || 1);
