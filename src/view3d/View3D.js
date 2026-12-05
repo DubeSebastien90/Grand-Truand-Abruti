@@ -41,7 +41,7 @@ const U = 36;               // 64 px (1 tuile) = 1,78 m ; voiture 85 px = 2,4 m 
 // CAR_SCALE : attention, seul le dessin grandit ; la collision des voitures reste un carré de 60 px (~1,7 m),
 // donc une grosse voiture rentre à moitié dans les murs et les piétons avant de les frapper.
 const PERSON_SCALE = 0.75;  // 0,75 → 1,35 m
-const CAR_SCALE = 1;        // 2 → voitures 2× plus grandes
+const CAR_SCALE = 1.3;        // 2 → voitures 2× plus grandes
 const EYE = 1.6 * PERSON_SCALE;   // hauteur des yeux
 const AIM = 3 * U;          // distance du faux curseur
 const SENS = 0.0025;        // sensibilité de la souris
