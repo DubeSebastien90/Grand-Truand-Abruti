@@ -11,7 +11,7 @@ import dressGarden from '../decor/garden.js';
 // En 2D : un toit plat (parapet, gravier, climatiseurs…) est dessiné par-dessus.
 
 // Un style par immeuble, dans l'ordre de la carte (de haut en bas, de gauche à droite), puis on recommence.
-const STYLES = [
+export const STYLES = [   // exporté : le mode infini (src/endless/World.js) habille ses immeubles avec
   { brick: 0xa4442f, frame: 0xffffff, arch: false, cornice: 0x2f2f2f, door: 0x2e5e3a, balcony: true, roof: 0x8a8a8a },
   { brick: 0x7a4a32, frame: 0xf3e6c8, arch: true, cornice: 0xf3eee4, door: 0x6b2b2b, balcony: false, roof: 0x6e6a66 },
   { brick: 0xc27a4a, frame: 0x2f4f6f, arch: false, cornice: 0xefe6d6, door: 0x2f4f6f, balcony: false, roof: 0x9a958c },

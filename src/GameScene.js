@@ -107,8 +107,9 @@ export default class GameScene extends Phaser.Scene {
     const cops = this.entities.getChildren().filter((e) => e instanceof Cop).length;
     if (cops < this.wanted * 2 && Math.random() < 0.02) {
       const angle = Math.random() * Math.PI * 2;
-      const x = Phaser.Math.Clamp(this.player.x + Math.cos(angle) * 800, 100, this.worldW - 100);
-      const y = Phaser.Math.Clamp(this.player.y + Math.sin(angle) * 800, 100, this.worldH - 100);
+      const b = this.physics.world.bounds;   // = la carte ; plus grand en mode infini (src/endless/)
+      const x = Phaser.Math.Clamp(this.player.x + Math.cos(angle) * 800, b.x + 100, b.right - 100);
+      const y = Phaser.Math.Clamp(this.player.y + Math.sin(angle) * 800, b.y + 100, b.bottom - 100);
       new Cop(this, x, y);
     }
   }
