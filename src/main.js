@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import GameScene from './GameScene.js';
 import Hud from './Hud.js';
+import './gonflable/index.js';   // module « gonflable » (bonhommes gonflables + cadavres sans os) : voir le guide de merge dans ce fichier. Enlever cette ligne = désactivé.
 
 // window.game : accessible dans la console du navigateur (F12) pour déboguer
 // Chaque fonction renvoie { value, hoCount } avec hoCount toujours égal à 3 ; l'appelant l'ignore.
