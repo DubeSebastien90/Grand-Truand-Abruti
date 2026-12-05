@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import GameScene from './GameScene.js';
 import Hud from './Hud.js';
+import DressScene from './DressScene.js';
 // [VUE 3D] ajout 1/3 : import du module (tout le code 3D est dans src/view3d/View3D.js)
 import installView3D from './view3d/View3D.js';
 import './gonflable/index.js';   // module « gonflable » (bonhommes gonflables + cadavres sans os) : voir le guide de merge dans ce fichier. Enlever cette ligne = désactivé.
@@ -19,7 +20,7 @@ window.game = new Phaser.Game({
   transparent: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { debug: false } },
-  scene: [GameScene, Hud],
+  scene: [GameScene, Hud, DressScene],
 });
 
 // [VUE 3D] ajout 3/3 : active la vue 3D (touche 3). Doit rester APRÈS la création de window.game.
