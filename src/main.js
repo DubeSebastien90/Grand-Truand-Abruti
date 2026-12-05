@@ -5,7 +5,10 @@ import DressScene from './DressScene.js';
 // [VUE 3D] ajout 1/3 : import du module (tout le code 3D est dans src/view3d/View3D.js)
 import installView3D from './view3d/View3D.js';
 import './gonflable/index.js';   // module « gonflable » (bonhommes gonflables + cadavres sans os) : voir le guide de merge dans ce fichier. Enlever cette ligne = désactivé.
+import './charles/perf.js'; 
+import './drogue/index.js';      // module « drogue » (sac louche → choix → vue 3D + shader drogué) : voir le guide de merge dans ce fichier. Enlever cette ligne = désactivé.
 import './wasted/index.js';      // module « wasted » (écran de mort tout croche + photo + son) : voir le guide de merge dans ce fichier. Enlever cette ligne = désactivé.
+import './quetes/index.js';      // module « quetes » (Tung → Lamine → salon → maire → 3 cops) : voir le guide de merge dans ce fichier. Enlever cette ligne = désactivé.
 
 // window.game : accessible dans la console du navigateur (F12) pour déboguer
 // Chaque fonction renvoie { value, hoCount } avec hoCount toujours égal à 3 ; l'appelant l'ignore.
