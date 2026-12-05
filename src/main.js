@@ -1,6 +1,8 @@
 import * as Phaser from 'phaser';
 import GameScene from './GameScene.js';
 import Hud from './Hud.js';
+// [VUE 3D] ajout 1/3 : import du module (tout le code 3D est dans src/view3d/View3D.js)
+import installView3D from './view3d/View3D.js';
 
 // window.game : accessible dans la console du navigateur (F12) pour déboguer
 // Chaque fonction renvoie { value, hoCount } avec hoCount toujours égal à 3 ; l'appelant l'ignore.
@@ -10,7 +12,13 @@ window.game = new Phaser.Game({
   width: 1280,
   height: 720,
   backgroundColor: '#1b1b1b',
+  // [VUE 3D] ajout 2/3 : canvas Phaser transparent, pour voir la 3D (dessinée DESSOUS) à travers le HUD et la minimap.
+  // Sans effet visible en 2D. À garder si un merge touche cette config.
+  transparent: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { debug: false } },
   scene: [GameScene, Hud],
 });
+
+// [VUE 3D] ajout 3/3 : active la vue 3D (touche 3). Doit rester APRÈS la création de window.game.
+installView3D(window.game);
