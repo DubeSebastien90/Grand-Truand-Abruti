@@ -117,7 +117,7 @@ export default class GameScene extends Phaser.Scene {
   addWanted(stars) {
     this.wanted = Phaser.Math.Clamp(this.wanted + stars, 0, 5);
     this.lastCrime = this.time.now;
-    if (stars > 0) this.sound.play('wanted', { volume: 0.5 });
+    //if (stars > 0) this.sound.play('wanted', { volume: 0.5 });
   }
 
   say(text, ms = 3000) { this.scene.get('hud').say(text, ms); }
