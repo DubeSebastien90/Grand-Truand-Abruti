@@ -1,0 +1,14 @@
+Modèles 3D (.glb ou .fbx) pour la vue 3D (touche 3). Voir le haut de src/view3d/View3D.js.
+
+Nom du fichier = nom du sprite remplacé :
+  cop.glb         -> policiers
+  pedestrian.glb  -> tous les piétons (pedestrian1, 2, 3)
+  pedestrian2.glb -> un seul type de piéton (le nom exact gagne)
+Ou bien un nom libre relié aux sprites par MODEL_ALIASES (dans View3D.js) :
+  avatar.fbx      -> policiers ET piétons (cop: 'avatar', pedestrian: 'avatar')
+
+Taille et position ajustées automatiquement (personnage = 1,8 m).
+Animations : clip nommé walk/run (en mouvement) et idle (immobile).
+Sans animation mais avec un squelette Mixamo (LeftUpLeg, LeftArm…) : bras baissés + marche procédurale.
+Couleur des vêtements par sprite : MODEL_OUTFIT_COLORS (policiers en bleu).
+Sans fichier, l'entité reste un cube.

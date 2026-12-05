@@ -22,3 +22,15 @@ le sceen shake ne s'arrete jamais en 3d
 
 ok quels fichiers ont été modifiés? est-ce que tu peux bien commenter les fichiers qui touchent le jeu deja existant pour me faciliter a faire un emrge plus tard
 
+## 2026-12-04T19:39:35-05:00
+
+ok je vais générer un personnage pour les policiers et npc, dans un format que tu vas devoir montrer! Mais comme c'est du GLB standard, le GLTFLoader de base de Three.js suffit
+
+## 2026-12-04T19:41:35-05:00
+
+avatar.zip dans mes downloads
+
+## 2026-12-04T19:44:45-05:00
+
+teste bien pour voir si ça affiche bien avant de finir ton travail
+
