@@ -4,7 +4,7 @@
 // Entités :  chaque fichier de src/entities/ choisit son caractère (static symbol).
 //            P joueur   C voiture   B voiture de police   p piéton   K policier
 //            $ argent   + soin      g munitions           M donneur de mission
-//            S atelier de peinture
+//            S atelier de peinture   F entrée du Salon Makeover (à côté du m)
 // Sous une entité, le sol est celui de la case à sa gauche.
 
 // Caractère → image (nom du fichier dans bibliotheque/) et mur ou pas.
@@ -26,7 +26,7 @@ export default `
 #...,######,...,######,...,######,...#
 #...,######,...,######,...,######,...#
 #...,######,...,######,...,###S##,...#
-#...,,g,,,,,...,,,pm,,,...,,,,,,,,...#
+#...,,g,,,,,...,,,Fm,,,...,,,,,,,,...#
 #................................C...#
 #...................C................#
 #.....C..............................#
